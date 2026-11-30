@@ -22,6 +22,13 @@ public class PlayerController : MonoBehaviour
     [Tooltip("A small burst of colored sparks when you collect a resource.")]
     [SerializeField] private bool sparkles = true;
 
+    // Communication to Material UI
+    public UIManager UI;
+
+    public int rationCounter = 0;
+    public int bioCounter = 0;
+    public int scrapCounter = 0;
+
     public Vector2Int CurrentCell { get; private set; }
     public bool IsMoving => moveRoutine != null;
     public event Action ResourcesChanged;
@@ -244,6 +251,22 @@ public class PlayerController : MonoBehaviour
 
         ResourceType type = tile.definition.resource;
         resources[type] = GetResource(type) + 1;
+        //
+        if (type == ResourceType.Bio)
+        {
+            bioCounter = resources[type];
+            UI.BioCount.SetText(bioCounter.ToString());
+        }
+        else if (type == ResourceType.Scrap)
+        {
+            scrapCounter = resources[type];
+            UI.ScrapCount.SetText(scrapCounter.ToString());
+        }
+        else if (type == ResourceType.Rations)
+        {
+            rationCounter = resources[type];
+            UI.RationsCount.SetText(rationCounter.ToString());
+        }
         if (sparkles) PickupBurst.Spawn(transform.position + Vector3.up * 0.3f, ResourceColor(type));
         ResourcesChanged?.Invoke();
     }
@@ -321,10 +344,10 @@ public class PlayerController : MonoBehaviour
     }
 
     // Temporary resource readout under the hand display.
-    void OnGUI()
-    {
-        GUI.Label(new Rect(10, 10, 300, 22), "Bio: " + GetResource(ResourceType.Bio));
-        GUI.Label(new Rect(10, 32, 300, 22), "Scrap: " + GetResource(ResourceType.Scrap));
-        GUI.Label(new Rect(10, 54, 300, 22), "Rations: " + GetResource(ResourceType.Rations));
-    }
+    // void OnGUI()
+    // {
+    //     GUI.Label(new Rect(10, 10, 300, 22), "Bio: " + GetResource(ResourceType.Bio));
+    //     GUI.Label(new Rect(10, 32, 300, 22), "Scrap: " + GetResource(ResourceType.Scrap));
+    //     GUI.Label(new Rect(10, 54, 300, 22), "Rations: " + GetResource(ResourceType.Rations));
+    // }
 }
