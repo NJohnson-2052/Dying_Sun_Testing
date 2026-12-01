@@ -22,7 +22,7 @@ public class PlayerController : MonoBehaviour
     [Tooltip("A small burst of colored sparks when you collect a resource.")]
     [SerializeField] private bool sparkles = true;
 
-    // Communication to Material UI
+    // Communication to Material UI. If this is empty in the Inspector, the game finds the UIManager in the scene by itself.
     public UIManager UI;
 
     public int rationCounter = 0;
@@ -96,10 +96,41 @@ public class PlayerController : MonoBehaviour
         (Openings.West,  new Vector2Int(-1, 0)),
     };
 
+    void Awake()
+    {
+        if (UI == null) UI = FindObjectOfType<UIManager>();
+    }
+
     void Start()
     {
         CurrentCell = grid.startCell;
         transform.position = CellToStandPoint(CurrentCell);
+        RefreshUI();
+    }
+
+    // Writes the current Bio / Scrap / Rations into the on-screen counters.
+    // Called whenever the numbers change (collecting, disasters, crafting, restart), so they always match.
+    // It never crashes: a missing UIManager or a missing text box is just skipped.
+    private bool warnedAboutUI;
+    void RefreshUI()
+    {
+        bioCounter = GetResource(ResourceType.Bio);
+        scrapCounter = GetResource(ResourceType.Scrap);
+        rationCounter = GetResource(ResourceType.Rations);
+
+        if (UI == null)
+        {
+            if (!warnedAboutUI)
+            {
+                warnedAboutUI = true;
+                Debug.LogWarning("PlayerController: no UIManager found, so the material counters will not update.");
+            }
+            return;
+        }
+
+        if (UI.BioCount != null) UI.BioCount.SetText(bioCounter.ToString());
+        if (UI.ScrapCount != null) UI.ScrapCount.SetText(scrapCounter.ToString());
+        if (UI.RationsCount != null) UI.RationsCount.SetText(rationCounter.ToString());
     }
 
     public int GetResource(ResourceType type) => resources.TryGetValue(type, out int n) ? n : 0;
@@ -124,6 +155,7 @@ public class PlayerController : MonoBehaviour
         if (taken > 0)
         {
             resources[type] = have - taken;
+            RefreshUI();
             ResourcesChanged?.Invoke();
         }
         return taken;
@@ -243,30 +275,35 @@ public class PlayerController : MonoBehaviour
         return false;
     }
 
-    void Collect(Vector2Int cell)
+      void Collect(Vector2Int cell)
     {
         PlacedTile tile = grid.GetTile(cell);
-        if (tile == null || tile.definition.resource == ResourceType.None) return;
+        if (tile == null || tile.definition == null) return;
+        if (tile.definition.resource == ResourceType.None) return;
         if (collectOnce && !collectedCells.Add(cell)) return;
 
         ResourceType type = tile.definition.resource;
-        resources[type] = GetResource(type) + 1;
-        //
+        int gain = tile.definition.RollGain();
+        if (gain <= 0) return;
+
+        resources[type] = GetResource(type) + gain;
+
         if (type == ResourceType.Bio)
         {
             bioCounter = resources[type];
-            UI.BioCount.SetText(bioCounter.ToString());
+            if (UI != null && UI.BioCount != null) UI.BioCount.SetText(bioCounter.ToString());
         }
         else if (type == ResourceType.Scrap)
         {
             scrapCounter = resources[type];
-            UI.ScrapCount.SetText(scrapCounter.ToString());
+            if (UI != null && UI.ScrapCount != null) UI.ScrapCount.SetText(scrapCounter.ToString());
         }
         else if (type == ResourceType.Rations)
         {
             rationCounter = resources[type];
-            UI.RationsCount.SetText(rationCounter.ToString());
+            if (UI != null && UI.RationsCount != null) UI.RationsCount.SetText(rationCounter.ToString());
         }
+
         if (sparkles) PickupBurst.Spawn(transform.position + Vector3.up * 0.3f, ResourceColor(type));
         ResourcesChanged?.Invoke();
     }
@@ -278,6 +315,7 @@ public class PlayerController : MonoBehaviour
         moveRoutine = null;
 
         resources.Clear();
+        RefreshUI();
         collectedCells.Clear();
         visitedGoals.Clear();
         cellarVisited = false;

@@ -1,0 +1,18 @@
+fileFormatVersion: 2
+guid: e00469707b20df047b7a00f3e5893ce3
+MonoImporter:
+  externalObjects: {}
+  serializedVersion: 2
+  defaultReferences:
+  - player: {instanceID: 0}
+  - animator: {instanceID: 0}
+  - idle: {fileID: -675539586928324132, guid: 27cdedb89e82a6d488a874ce9f67fa74, type: 3}
+  - walk: {fileID: 6886032399960979746, guid: 27cdedb89e82a6d488a874ce9f67fa74, type: 3}
+  - collect: {fileID: -5856724065141606441, guid: 27cdedb89e82a6d488a874ce9f67fa74, type: 3}
+  - win: {fileID: 8516046382811795347, guid: 27cdedb89e82a6d488a874ce9f67fa74, type: 3}
+  - fail: {instanceID: 0}
+  executionOrder: 0
+  icon: {instanceID: 0}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
