@@ -217,10 +217,10 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 72
-  m_fontSizeBase: 72
+  m_fontSize: 65.1
+  m_fontSizeBase: 50
   m_fontWeight: 400
-  m_enableAutoSizing: 0
+  m_enableAutoSizing: 1
   m_fontSizeMin: 18
   m_fontSizeMax: 72
   m_fontStyle: 0
@@ -426,6 +426,8 @@ MonoBehaviour:
   player: {fileID: 1185100169}
   grid: {fileID: 487136168}
   disasters:
+  - {fileID: 0}
+  - {fileID: 0}
   - {fileID: 0}
   - {fileID: 0}
   - {fileID: 0}
@@ -929,6 +931,63 @@ Transform:
   m_Father: {fileID: 0}
   m_RootOrder: 2
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &662839460
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 662839462}
+  - component: {fileID: 662839461}
+  m_Layer: 0
+  m_Name: Crafting
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &662839461
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 662839460}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b2d0d1c52f7eaa54d98aa79a8a9b53f3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  player: {fileID: 1185100169}
+  grid: {fileID: 487136168}
+  energy: {fileID: 1572714469}
+  deck: {fileID: 2058655595}
+  recipes:
+  - {fileID: 11400000, guid: 54dfd859e968d764f9ee85c8fd5b929d, type: 2}
+  - {fileID: 11400000, guid: 342269147ad4a03499ccb80c6f3ac6d3, type: 2}
+  - {fileID: 11400000, guid: 527442fb9599e39429074375a2d3d813, type: 2}
+  - {fileID: 11400000, guid: 76b994ef541e36c41a530e56d5019972, type: 2}
+  - {fileID: 11400000, guid: 61d1ccd6c54eb4d43bd37103a3afdd0d, type: 2}
+  - {fileID: 11400000, guid: b935685c770928149ac262f87672e306, type: 2}
+  showPanel: 1
+  toggleKey: 99
+--- !u!4 &662839462
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 662839460}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_RootOrder: 16
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &705507993
 GameObject:
   m_ObjectHideFlags: 0
@@ -1298,6 +1357,21 @@ MonoBehaviour:
   turnSpeed: 3
   returnToOverview: 1
   returnDelay: 0.8
+  freeCamera: 1
+  edgeScroll: 1
+  edgeSize: 12
+  keyboardPan: 1
+  panSpeed: 14
+  panSmoothTime: 0.1
+  panMargin: 2
+  centerKey: 32
+  lockKey: 121
+  startLocked: 0
+  scrollZoom: 1
+  zoomStep: 0.1
+  maxZoomIn: 0.6
+  maxZoomOut: 0.4
+  grid: {fileID: 0}
 --- !u!114 &963194230
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1410,6 +1484,7 @@ MonoBehaviour:
   energy: {fileID: 1572714469}
   freeTileRemoval: 0
   rightClickRotates: 1
+  scrollWheelRotates: 0
   cardWidth: 110
   cardHeight: 150
   cardGap: 11
@@ -2244,7 +2319,7 @@ RectTransform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1614457959}
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: -6}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -2311,8 +2386,8 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 72
-  m_fontSizeBase: 72
+  m_fontSize: 65
+  m_fontSizeBase: 65
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
@@ -2957,10 +3032,10 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 72
-  m_fontSizeBase: 72
+  m_fontSize: 67.9
+  m_fontSizeBase: 50
   m_fontWeight: 400
-  m_enableAutoSizing: 0
+  m_enableAutoSizing: 1
   m_fontSizeMin: 18
   m_fontSizeMax: 72
   m_fontStyle: 0

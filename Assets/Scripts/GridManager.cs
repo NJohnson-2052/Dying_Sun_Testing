@@ -107,6 +107,28 @@ public class GridManager : MonoBehaviour
     private readonly HashSet<Vector2Int> revealedGoals = new HashSet<Vector2Int>();
     private PlayerController revealPlayer;
 
+    // The hint from the Scout crafting option: an area on the map that contains a hidden dome.
+    private bool scoutActive;
+    private Vector2Int scoutDome, scoutCenter;
+    private int scoutRadius;
+
+    public void SetScoutHint(Vector2Int dome, Vector2Int center, int radius)
+    {
+        scoutActive = true;
+        scoutDome = dome;
+        scoutCenter = center;
+        scoutRadius = radius;
+    }
+
+    // The area to mark on screen (false once the dome has been found or there is no hint).
+    public bool TryGetScoutArea(out Vector2Int center, out int radius)
+    {
+        center = scoutCenter;
+        radius = scoutRadius;
+        if (scoutActive && IsRevealed(scoutDome)) scoutActive = false; // found it, the hint is done
+        return scoutActive;
+    }
+
     // True if the player can see this dome (the cellar and the start are always visible).
     public bool IsRevealed(Vector2Int c) => !IsDome(c) || !hideFarDomes || revealedGoals.Contains(c);
 
@@ -451,6 +473,7 @@ public class GridManager : MonoBehaviour
         foreach (GameObject marker in goalMarkers) if (marker != null) Destroy(marker);
         goalMarkers.Clear();
         visitedGoalCells.Clear();
+        scoutActive = false;
         HasCellar = false;
         PlaceGoals();
     }

@@ -34,6 +34,10 @@ public class PlacementSystem : MonoBehaviour
     [SerializeField]
     private bool rightClickRotates = true;
 
+    [Tooltip("Off (default): the scroll wheel zooms the camera, and you rotate with R or right-click. On: the scroll wheel rotates the tile instead (then turn off Scroll Zoom on the camera).")]
+    [SerializeField]
+    private bool scrollWheelRotates = false;
+
     [Header("Card river layout (screen pixels)")]
     [SerializeField] private float cardWidth = 110f;
     [SerializeField] private float cardHeight = 150f;
@@ -206,7 +210,7 @@ public class PlacementSystem : MonoBehaviour
         }
 
         // Mouse wheel rotates: up = clockwise, down = counter-clockwise.
-        float scroll = Input.mouseScrollDelta.y;
+        float scroll = scrollWheelRotates ? Input.mouseScrollDelta.y : 0f;
         if (scroll > 0f) rotationSteps = (rotationSteps + 1) % 4;
         else if (scroll < 0f) rotationSteps = (rotationSteps + 3) % 4;
 
@@ -580,7 +584,7 @@ public class PlacementSystem : MonoBehaviour
             GUI.matrix = savedMatrix;
         }
 
-        GUI.Label(new Rect(river.x, river.y - 24, 400, 22), "Rotation: " + rotationSteps * 90 + "°  (scroll wheel, R or right-click)");
+        GUI.Label(new Rect(river.x, river.y - 24, 400, 22), "Rotation: " + rotationSteps * 90 + "°  (R or right-click)");
 
         DrawPiles(river);
         DrawStatus();

@@ -129,6 +129,12 @@ public class CraftingManager : MonoBehaviour
         wait.cost = new[] { new ResourceCost(ResourceType.Rations, 1) };
         list.Add(wait);
 
+        var scout = ScriptableObject.CreateInstance<ScoutRecipe>();
+        scout.displayName = "Scout";
+        scout.areaRadius = 2;
+        scout.cost = new[] { new ResourceCost(ResourceType.Bio, 2) };
+        list.Add(scout);
+
         return list;
     }
 

@@ -5,6 +5,13 @@ using UnityEngine;
 // so you can place tiles from the usual top-down view. Turn Return To Overview off to keep the
 // camera where the walk ended.
 //
+// Free camera: in the overview you can also move the camera around the map, like a MOBA.
+//   Mouse at the screen edge, or W A S D / arrow keys   - pan
+//   Hold Space                                           - snap to the player
+//   Y                                                    - lock the camera to the player (press again to unlock)
+//   Mouse scroll wheel                                   - zoom in and out (in the overview)
+// It can't be moved far off the board.
+//
 // Put this on the Main Camera. Path Game > Add Energy And Chase Camera To Scene does that for you.
 public class CameraFollow : MonoBehaviour
 {
@@ -33,6 +40,59 @@ public class CameraFollow : MonoBehaviour
     [Tooltip("Seconds to wait after the walk ends before going back.")]
     [SerializeField] private float returnDelay = 0.8f;
 
+    [Header("Free camera (like League of Legends)")]
+    [Tooltip("Off: the overview camera stays still, as before.")]
+    [SerializeField] private bool freeCamera = true;
+
+    [Tooltip("Move the mouse to the edge of the screen to pan.")]
+    [SerializeField] private bool edgeScroll = true;
+
+    [Tooltip("How close to the edge (in pixels) the mouse has to be to start panning.")]
+    [SerializeField] private float edgeSize = 12f;
+
+    [Tooltip("W A S D and the arrow keys pan the camera.")]
+    [SerializeField] private bool keyboardPan = true;
+
+    [Tooltip("How fast the camera pans, in world units per second.")]
+    [SerializeField] private float panSpeed = 14f;
+
+    [Tooltip("How smooth the panning feels. Smaller = snappier.")]
+    [SerializeField] private float panSmoothTime = 0.1f;
+
+    [Tooltip("How far past the edge of the board the camera is allowed to look.")]
+    [SerializeField] private float panMargin = 2f;
+
+    [Tooltip("Hold this to jump the camera to the player.")]
+    [SerializeField] private KeyCode centerKey = KeyCode.Space;
+
+    [Tooltip("Press this to lock the camera onto the player, and again to let go.")]
+    [SerializeField] private KeyCode lockKey = KeyCode.Y;
+
+    [Tooltip("Start each run with the camera locked onto the player.")]
+    [SerializeField] private bool startLocked = false;
+
+    [Header("Zoom (scroll wheel)")]
+    [Tooltip("The scroll wheel zooms the overview camera in and out.")]
+    [SerializeField] private bool scrollZoom = true;
+
+    [Tooltip("How much each notch of the wheel zooms, as a fraction of the camera's distance. 0.1 = 10%.")]
+    [Range(0.02f, 0.4f)] [SerializeField] private float zoomStep = 0.1f;
+
+    [Tooltip("The closest you can zoom in, as a fraction of the starting distance. 0.6 = up to 60% closer.")]
+    [Range(0f, 0.9f)] [SerializeField] private float maxZoomIn = 0.6f;
+
+    [Tooltip("How far you can zoom out, as a fraction of the starting distance. 0.4 = up to 40% farther.")]
+    [Range(0f, 2f)] [SerializeField] private float maxZoomOut = 0.4f;
+
+    [SerializeField] private GridManager grid;
+
+    private float zoomAmount;       // how far the overview has moved toward (+) or away from (-) the board
+    private float focusDistance;    // distance from the starting overview to the point it looks at
+    private Vector3 panOffset;      // how far the overview has been moved from where it started
+    private Vector3 focusStart;     // the ground point the overview looks at before any panning
+    private bool locked;
+    private bool panningNow;
+
     private enum Mode { Overview, Chase, Hold }
     private Mode mode = Mode.Overview;
 
@@ -53,7 +113,26 @@ public class CameraFollow : MonoBehaviour
     void Awake()
     {
         if (player == null) player = FindObjectOfType<PlayerController>();
+        if (grid == null) grid = FindObjectOfType<GridManager>();
+        locked = startLocked;
         CaptureOverview();
+    }
+
+    void OnEnable()
+    {
+        if (player != null) player.WasReset += OnPlayerReset;
+    }
+
+    void OnDisable()
+    {
+        if (player != null) player.WasReset -= OnPlayerReset;
+    }
+
+    void OnPlayerReset()
+    {
+        panOffset = Vector3.zero;
+        zoomAmount = 0f;
+        locked = startLocked;
     }
 
     void Start()
@@ -72,6 +151,98 @@ public class CameraFollow : MonoBehaviour
         overviewRotation = transform.rotation;
         basePosition = overviewPosition;
         baseRotation = overviewRotation;
+
+        // The spot on the ground the overview is aimed at: panning moves this point around.
+        float groundY = grid != null ? grid.CellToWorld(grid.startCell).y : 0f;
+        var ground = new Plane(Vector3.up, new Vector3(0f, groundY, 0f));
+        var ray = new Ray(overviewPosition, overviewRotation * Vector3.forward);
+        focusStart = ground.Raycast(ray, out float distance) ? ray.GetPoint(distance) : overviewPosition;
+        focusDistance = ground.Raycast(ray, out float d2) ? d2 : 10f;
+        panOffset = Vector3.zero;
+        zoomAmount = 0f;
+    }
+
+    // Moves the overview around: edge scrolling, WASD, Space to centre, Y to lock.
+    void UpdatePan(float dt)
+    {
+        panningNow = false;
+        if (!freeCamera) { panOffset = Vector3.zero; return; }
+
+        if (Input.GetKeyDown(lockKey)) locked = !locked;
+
+        if (locked || Input.GetKey(centerKey))
+        {
+            Vector3 p = player.transform.position;
+            panOffset = ClampPan(new Vector3(p.x - focusStart.x, 0f, p.z - focusStart.z));
+            panningNow = true;
+            return;
+        }
+
+        Vector2 dir = Vector2.zero;
+
+        if (keyboardPan)
+        {
+            if (Input.GetKey(KeyCode.D) || Input.GetKey(KeyCode.RightArrow)) dir.x += 1f;
+            if (Input.GetKey(KeyCode.A) || Input.GetKey(KeyCode.LeftArrow)) dir.x -= 1f;
+            if (Input.GetKey(KeyCode.W) || Input.GetKey(KeyCode.UpArrow)) dir.y += 1f;
+            if (Input.GetKey(KeyCode.S) || Input.GetKey(KeyCode.DownArrow)) dir.y -= 1f;
+        }
+
+        if (edgeScroll && Application.isFocused)
+        {
+            Vector3 m = Input.mousePosition;
+            bool inside = m.x >= 0f && m.x <= Screen.width - 1f && m.y >= 0f && m.y <= Screen.height - 1f;
+            if (inside)
+            {
+                if (m.x < edgeSize) dir.x -= 1f;
+                else if (m.x > Screen.width - edgeSize) dir.x += 1f;
+                if (m.y < edgeSize) dir.y -= 1f;
+                else if (m.y > Screen.height - edgeSize) dir.y += 1f;
+            }
+        }
+
+        if (dir == Vector2.zero) return;
+        dir = Vector2.ClampMagnitude(dir, 1f);
+
+        // "Up" on screen = away from the camera along the ground (works for a tilted or a straight-down camera).
+        Vector3 forward = overviewRotation * Vector3.forward; forward.y = 0f;
+        if (forward.sqrMagnitude < 0.01f) { forward = overviewRotation * Vector3.up; forward.y = 0f; }
+        forward.Normalize();
+        Vector3 right = overviewRotation * Vector3.right; right.y = 0f;
+        right.Normalize();
+
+        panOffset = ClampPan(panOffset + (right * dir.x + forward * dir.y) * panSpeed * dt);
+        panningNow = true;
+    }
+
+    // Mouse wheel: slide the camera toward or away from the board.
+    void UpdateZoom()
+    {
+        if (!scrollZoom) { zoomAmount = 0f; return; }
+
+        float scroll = Input.mouseScrollDelta.y;
+        if (Mathf.Approximately(scroll, 0f)) return;
+
+        zoomAmount += scroll * zoomStep * focusDistance;
+        zoomAmount = Mathf.Clamp(zoomAmount, -maxZoomOut * focusDistance, maxZoomIn * focusDistance);
+        panningNow = true; // use the snappy smoothing so the zoom feels responsive
+    }
+
+    // Keeps the camera's focus point on (or just past) the board.
+    Vector3 ClampPan(Vector3 offset)
+    {
+        offset.y = 0f;
+        if (grid == null) return offset;
+
+        Vector3 a = grid.CellToWorld(Vector2Int.zero);
+        Vector3 b = grid.CellToWorld(new Vector2Int(grid.width - 1, grid.height - 1));
+        float minX = Mathf.Min(a.x, b.x) - panMargin, maxX = Mathf.Max(a.x, b.x) + panMargin;
+        float minZ = Mathf.Min(a.z, b.z) - panMargin, maxZ = Mathf.Max(a.z, b.z) + panMargin;
+
+        Vector3 focus = focusStart + offset;
+        focus.x = Mathf.Clamp(focus.x, minX, maxX);
+        focus.z = Mathf.Clamp(focus.z, minZ, maxZ);
+        return new Vector3(focus.x - focusStart.x, 0f, focus.z - focusStart.z);
     }
 
     void LateUpdate()
@@ -101,6 +272,8 @@ public class CameraFollow : MonoBehaviour
         }
 
         UpdateMode(dt);
+        UpdatePan(dt);
+        UpdateZoom();
 
         // Where the camera wants to be.
         Vector3 targetPosition;
@@ -118,7 +291,7 @@ public class CameraFollow : MonoBehaviour
                 break;
             }
             case Mode.Overview:
-                targetPosition = overviewPosition;
+                targetPosition = overviewPosition + panOffset + overviewRotation * Vector3.forward * zoomAmount;
                 targetRotation = overviewRotation;
                 break;
             default: // Hold
@@ -127,7 +300,8 @@ public class CameraFollow : MonoBehaviour
                 break;
         }
 
-        basePosition = Vector3.SmoothDamp(basePosition, targetPosition, ref velocity, Mathf.Max(0.01f, followSmoothTime));
+        float smooth = (mode == Mode.Overview && panningNow) ? panSmoothTime : followSmoothTime;
+        basePosition = Vector3.SmoothDamp(basePosition, targetPosition, ref velocity, Mathf.Max(0.01f, smooth));
         baseRotation = Quaternion.Slerp(baseRotation, targetRotation, 1f - Mathf.Exp(-6f * dt));
 
         // CameraThump hands us its shake as an offset, so a thump never fights the camera movement.

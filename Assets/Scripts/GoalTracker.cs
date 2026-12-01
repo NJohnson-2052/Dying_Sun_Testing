@@ -125,10 +125,53 @@ public class GoalTracker : MonoBehaviour
     {
         if (player == null || grid == null) return;
 
+        DrawScoutArea();
         if (showWorldLabels) DrawWorldLabels();
         if (showHud) DrawHud();
         DrawBanner();
         GUI.color = Color.white;
+    }
+
+    // The area marked by the Scout crafting option: a pulsing patch on the map with a "?" in the middle.
+    void DrawScoutArea()
+    {
+        if (!grid.TryGetScoutArea(out Vector2Int center, out int radius)) return;
+
+        Camera cam = Camera.main;
+        if (cam == null) return;
+
+        float pulse = 0.5f + 0.5f * Mathf.Sin(Time.unscaledTime * 3f);
+        Color fill = new Color(0.3f, 0.9f, 1f, 0.12f + 0.12f * pulse);
+        Color line = new Color(0.5f, 0.95f, 1f, 0.35f);
+
+        for (int x = center.x - radius; x <= center.x + radius; x++)
+        for (int y = center.y - radius; y <= center.y + radius; y++)
+        {
+            var cell = new Vector2Int(x, y);
+            if (!grid.IsInBounds(cell)) continue;
+
+            Vector3 world = grid.CellToWorld(cell);
+            Vector3 a = cam.WorldToScreenPoint(world);
+            if (a.z <= 0f) continue;
+
+            Vector3 b = cam.WorldToScreenPoint(world + cam.transform.right * grid.cellSize * 0.5f);
+            float r = Mathf.Clamp(Mathf.Abs(b.x - a.x), 8f, 90f);
+            Rect rect = new Rect(a.x - r, Screen.height - a.y - r, r * 2f, r * 2f);
+
+            Fill(rect, fill);
+            Fill(new Rect(rect.x, rect.y, rect.width, 1f), line);
+            Fill(new Rect(rect.x, rect.yMax - 1f, rect.width, 1f), line);
+            Fill(new Rect(rect.x, rect.y, 1f, rect.height), line);
+            Fill(new Rect(rect.xMax - 1f, rect.y, 1f, rect.height), line);
+        }
+
+        // A "?" over the middle of the area.
+        Vector3 c = cam.WorldToScreenPoint(grid.CellToWorld(center));
+        if (c.z > 0f)
+        {
+            var style = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter, fontSize = 26, fontStyle = FontStyle.Bold };
+            ShadowLabel(new Rect(c.x - 30f, Screen.height - c.y - 20f, 60f, 40f), "?", style, new Color(0.6f, 1f, 1f, 0.5f + 0.4f * pulse));
+        }
     }
 
     // What the player should be doing right now.
