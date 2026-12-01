@@ -3,7 +3,7 @@ using UnityEngine;
 
 // Placement + the on-screen "river" of cards.
 // Mouse: click a card to select it, scroll wheel to rotate, left click a cell to place,
-//        left click a placed tile to walk there, right click to remove a tile.
+//        left click a placed tile to walk there, right click to rotate (or remove a tile if Free Tile Removal is on).
 // Keyboard (optional): 1/2/3 pick a card, R rotates.
 public class PlacementSystem : MonoBehaviour
 {
@@ -29,6 +29,10 @@ public class PlacementSystem : MonoBehaviour
     [Tooltip("Off: right-clicking a tile does nothing, and the only way to remove a tile is to craft Demolish Tile. On: right-click removes tiles for free.")]
     [SerializeField]
     private bool freeTileRemoval = false;
+
+    [Tooltip("On: right-click turns the tile you are about to place (same as the scroll wheel and R).")]
+    [SerializeField]
+    private bool rightClickRotates = true;
 
     [Header("Card river layout (screen pixels)")]
     [SerializeField] private float cardWidth = 110f;
@@ -190,6 +194,16 @@ public class PlacementSystem : MonoBehaviour
             if (Input.GetKeyDown(KeyCode.Alpha1 + i)) selectedSlot = i;
 
         if (Input.GetKeyDown(KeyCode.R)) rotationSteps = (rotationSteps + 1) % 4;
+
+        // Right click turns the tile clockwise. (While a crafting option is aiming, right click cancels it instead,
+        // and with Free Tile Removal on, right-clicking a placed tile removes it.)
+        if (rightClickRotates && Input.GetMouseButtonDown(1))
+        {
+            CraftingManager crafting = CraftingManager.Instance;
+            bool aiming = crafting != null && crafting.IsTargeting;
+            bool wouldRemove = freeTileRemoval && grid.IsOccupied(grid.WorldToCell(inputManager.GetSelectedMapPosition()));
+            if (!aiming && !wouldRemove) rotationSteps = (rotationSteps + 1) % 4;
+        }
 
         // Mouse wheel rotates: up = clockwise, down = counter-clockwise.
         float scroll = Input.mouseScrollDelta.y;
@@ -566,7 +580,7 @@ public class PlacementSystem : MonoBehaviour
             GUI.matrix = savedMatrix;
         }
 
-        GUI.Label(new Rect(river.x, river.y - 24, 400, 22), "Rotation: " + rotationSteps * 90 + "°  (scroll wheel or R)");
+        GUI.Label(new Rect(river.x, river.y - 24, 400, 22), "Rotation: " + rotationSteps * 90 + "°  (scroll wheel, R or right-click)");
 
         DrawPiles(river);
         DrawStatus();

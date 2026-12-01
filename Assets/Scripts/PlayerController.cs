@@ -259,6 +259,8 @@ public class PlayerController : MonoBehaviour
     // Runs every time the player arrives on a cell. Returns true if that just completed the run.
     bool HandleArrival(Vector2Int cell)
     {
+        if (grid.IsDome(cell)) GameSfx.Play(GameSfx.Sound.DomeEnter);
+
         if (grid.IsCellar(cell))
         {
             if (!cellarVisited)

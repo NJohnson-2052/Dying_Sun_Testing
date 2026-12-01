@@ -123,6 +123,7 @@ public class GridManager : MonoBehaviour
     void RevealDome(Vector2Int g)
     {
         revealedGoals.Add(g);
+        GameSfx.Play(GameSfx.Sound.DomeFound);
         if (domeMarkers.TryGetValue(g, out GameObject marker) && marker != null)
         {
             marker.SetActive(true);
@@ -543,10 +544,14 @@ public class GridManager : MonoBehaviour
             instance.AddComponent<TileDropAnimation>().Begin(dropHeight, dropDuration, () =>
             {
                 SetBlankActive(c, false);
+                GameSfx.Play(GameSfx.Sound.TileLand);
                 if (landingThump > 0f) CameraThump.Thump(landingThump);
             });
         else
+        {
             SetBlankActive(c, false);
+            GameSfx.Play(GameSfx.Sound.TileLand);
+        }
         return true;
     }
 

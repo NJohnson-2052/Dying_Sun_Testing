@@ -325,6 +325,28 @@ public static class PathGameTools
         Debug.Log("Path Game: " + changed + " resource tile(s) now pay out 1 to 3. Change Gain Min / Gain Max on each Tile Definition to taste.");
     }
 
+    // Adds a "Music" object with the MusicPlayer on it. Then drag your mp3s into its slots.
+    [MenuItem("Path Game/Add Music To Scene")]
+    static void AddMusic()
+    {
+        MusicPlayer music = Object.FindObjectOfType<MusicPlayer>();
+        if (music == null)
+        {
+            GameObject go = new GameObject("Music");
+            Undo.RegisterCreatedObjectUndo(go, "Add music");
+            music = go.AddComponent<MusicPlayer>();
+        }
+
+        var so = new SerializedObject(music);
+        so.FindProperty("player").objectReferenceValue = Object.FindObjectOfType<PlayerController>();
+        so.FindProperty("grid").objectReferenceValue = Object.FindObjectOfType<GridManager>();
+        so.ApplyModifiedProperties();
+
+        EditorSceneManager.MarkSceneDirty(music.gameObject.scene);
+        Selection.activeObject = music.gameObject;
+        Debug.Log("Path Game: music ready. Drag your mp3 files into the Music object's Main Tracks list.");
+    }
+
     [MenuItem("Path Game/Add Disaster System To Scene")]
     static void AddDisasterSystem()
     {
