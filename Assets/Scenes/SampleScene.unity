@@ -1140,7 +1140,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 187, y: 93}
+  m_AnchoredPosition: {x: 200, y: 83}
   m_SizeDelta: {x: 100, y: 100}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &721486680
@@ -1163,7 +1163,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 999736679, guid: ad9c54c8902cece41a433e674d4dd0c5, type: 3}
+  m_Sprite: {fileID: -444680031, guid: 9b3f264ae6368a34ab09f484fc1cd709, type: 3}
   m_Type: 0
   m_PreserveAspect: 1
   m_FillCenter: 1
@@ -2314,7 +2314,7 @@ MonoBehaviour:
       line: Well, that could've gone better.
     - character:
         name: MIDAS
-        icon: {fileID: 21300000, guid: 680f85e403ea5f34795bbacf59366198, type: 3}
+        icon: {fileID: 196483101, guid: 680f85e403ea5f34795bbacf59366198, type: 3}
       line: Hmmm, indeed. It seems this planet has been frozen over for quite some
         time.
     - character:
@@ -2323,7 +2323,7 @@ MonoBehaviour:
       line: You don't say?
     - character:
         name: MIDAS
-        icon: {fileID: 21300000, guid: 680f85e403ea5f34795bbacf59366198, type: 3}
+        icon: {fileID: 196483101, guid: 680f85e403ea5f34795bbacf59366198, type: 3}
       line: We will need to make necessary repairs to the ship before we can continue
         our mission.
     - character:
@@ -2332,11 +2332,11 @@ MonoBehaviour:
       line: I know.
     - character:
         name: MIDAS
-        icon: {fileID: 21300000, guid: 9b3f264ae6368a34ab09f484fc1cd709, type: 3}
+        icon: {fileID: 254973328, guid: 54d35f25c33e08e43a6a55828a1a0321, type: 3}
       line: ...
     - character:
         name: Werm
-        icon: {fileID: 403211880, guid: 48d3dc5a54c12104192c20ddcde8701d, type: 3}
+        icon: {fileID: -62903176, guid: e40767446164721469e2aee54e0656b0, type: 3}
       line: What are you doing?
     - character:
         name: MIDAS
@@ -2345,15 +2345,15 @@ MonoBehaviour:
         within our perimeter.
     - character:
         name: MIDAS
-        icon: {fileID: 21300000, guid: 680f85e403ea5f34795bbacf59366198, type: 3}
+        icon: {fileID: 196483101, guid: 680f85e403ea5f34795bbacf59366198, type: 3}
       line: Though I cannot gauge an accurate distance due to the intense cold.
     - character:
         name: Werm
-        icon: {fileID: 403211880, guid: 48d3dc5a54c12104192c20ddcde8701d, type: 3}
+        icon: {fileID: -62903176, guid: e40767446164721469e2aee54e0656b0, type: 3}
       line: You think they'll have what we need?
     - character:
         name: MIDAS
-        icon: {fileID: 21300000, guid: 680f85e403ea5f34795bbacf59366198, type: 3}
+        icon: {fileID: 196483101, guid: 680f85e403ea5f34795bbacf59366198, type: 3}
       line: Upon entering the atmosphere, I had picked up several scans of usable
         material throughout the area
     - character:
@@ -2362,7 +2362,7 @@ MonoBehaviour:
       line: ...
     - character:
         name: MIDAS
-        icon: {fileID: 21300000, guid: 680f85e403ea5f34795bbacf59366198, type: 3}
+        icon: {fileID: 196483101, guid: 680f85e403ea5f34795bbacf59366198, type: 3}
       line: In other words, yes. I should be able to simulate pathing options in
         order to reach your destinations.
     - character:
@@ -2372,7 +2372,7 @@ MonoBehaviour:
         stays favorable.
     - character:
         name: Werm
-        icon: {fileID: 21300000, guid: 8a53b0dc3b53a6844b27f9a0b3911849, type: 3}
+        icon: {fileID: 1083815198, guid: 8a53b0dc3b53a6844b27f9a0b3911849, type: 3}
       line: Ok well let's get going then. I'm freezing my ass off.
     - character:
         name: MIDAS
@@ -2385,7 +2385,7 @@ MonoBehaviour:
       line: It's a figure of speech...
     - character:
         name: MIDAS
-        icon: {fileID: 21300000, guid: 54d35f25c33e08e43a6a55828a1a0321, type: 3}
+        icon: {fileID: 254973328, guid: 54d35f25c33e08e43a6a55828a1a0321, type: 3}
       line: Oh, well then. Let us continue.
 --- !u!65 &1886034859
 BoxCollider:
