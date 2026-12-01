@@ -17,13 +17,18 @@ public class PlayerController : MonoBehaviour
     [SerializeField] private float hopHeight = 0.25f;
 
     [Header("Resources")]
-    [Tooltip("If true, each tile pays out only the first time you step on it.")]
-    [SerializeField] private bool collectOnce = true;
+    [Tooltip("Off (default): a tile pays out every time you step on it, so walking back over it gives resources again. On: each tile pays out only the first time.")]
+    [SerializeField] private bool tilesPayOnlyOnce = false;
     [Tooltip("A small burst of colored sparks when you collect a resource.")]
     [SerializeField] private bool sparkles = true;
 
     // Communication to Material UI. If this is empty in the Inspector, the game finds the UIManager in the scene by itself.
     public UIManager UI;
+
+    [Header("Starting resources (what you begin each run with)")]
+    [Min(0)] public int startBio = 4;
+    [Min(0)] public int startScrap = 4;
+    [Min(0)] public int startRations = 4;
 
     public int rationCounter = 0;
     public int bioCounter = 0;
@@ -105,7 +110,16 @@ public class PlayerController : MonoBehaviour
     {
         CurrentCell = grid.startCell;
         transform.position = CellToStandPoint(CurrentCell);
+        GiveStartingResources();
         RefreshUI();
+    }
+
+    void GiveStartingResources()
+    {
+        resources.Clear();
+        if (startBio > 0) resources[ResourceType.Bio] = startBio;
+        if (startScrap > 0) resources[ResourceType.Scrap] = startScrap;
+        if (startRations > 0) resources[ResourceType.Rations] = startRations;
     }
 
     // Writes the current Bio / Scrap / Rations into the on-screen counters.
@@ -275,34 +289,19 @@ public class PlayerController : MonoBehaviour
         return false;
     }
 
-      void Collect(Vector2Int cell)
+    void Collect(Vector2Int cell)
     {
         PlacedTile tile = grid.GetTile(cell);
-        if (tile == null || tile.definition == null) return;
+        if (tile == null || tile.definition == null) return; // nothing here, or a tile without a definition
         if (tile.definition.resource == ResourceType.None) return;
-        if (collectOnce && !collectedCells.Add(cell)) return;
+        if (tilesPayOnlyOnce && !collectedCells.Add(cell)) return;
 
         ResourceType type = tile.definition.resource;
-        int gain = tile.definition.RollGain();
+        int gain = tile.definition.RollGain(); // set per tile type: Gain Min / Gain Max on the Tile Definition
         if (gain <= 0) return;
 
         resources[type] = GetResource(type) + gain;
-
-        if (type == ResourceType.Bio)
-        {
-            bioCounter = resources[type];
-            if (UI != null && UI.BioCount != null) UI.BioCount.SetText(bioCounter.ToString());
-        }
-        else if (type == ResourceType.Scrap)
-        {
-            scrapCounter = resources[type];
-            if (UI != null && UI.ScrapCount != null) UI.ScrapCount.SetText(scrapCounter.ToString());
-        }
-        else if (type == ResourceType.Rations)
-        {
-            rationCounter = resources[type];
-            if (UI != null && UI.RationsCount != null) UI.RationsCount.SetText(rationCounter.ToString());
-        }
+        RefreshUI();
 
         if (sparkles) PickupBurst.Spawn(transform.position + Vector3.up * 0.3f, ResourceColor(type));
         ResourcesChanged?.Invoke();
@@ -314,7 +313,7 @@ public class PlayerController : MonoBehaviour
         if (moveRoutine != null) StopCoroutine(moveRoutine);
         moveRoutine = null;
 
-        resources.Clear();
+        GiveStartingResources();
         RefreshUI();
         collectedCells.Clear();
         visitedGoals.Clear();

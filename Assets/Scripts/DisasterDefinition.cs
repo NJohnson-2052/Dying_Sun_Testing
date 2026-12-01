@@ -56,6 +56,7 @@ public class DisasterContext
     public PlayerController player;
     public GridManager grid;
     public int turn;
+    public int turnsActive; // turns since this disaster became possible (the same as turn for disasters that start at the beginning)
 }
 
 // The base for every disaster. Each disaster is an ASSET in your project, so making another one

@@ -15,5 +15,8 @@ MonoBehaviour:
   displayName: Bio Cross
   pathType: 2
   resource: 1
+  gainMin: 1
+  gainMax: 3
   prefab: {fileID: 2174553093592698444, guid: 58f05e5e9f46174468a12a5c3fe1aca1, type: 3}
+  modelRotationOffset: 0
   maxCount: 0

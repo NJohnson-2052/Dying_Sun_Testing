@@ -7,6 +7,13 @@ public class DialogueCharacter
 {
     public string name;
     public Sprite icon;
+
+    [Header("Voice")]
+    [Tooltip("Short talking sounds, one is picked at random as the text types. Empty = use the Dialogue Manager's default blips.")]
+    public AudioClip[] voiceBlips;
+    [Range(0.5f, 2f)] public float pitch = 1f;
+    [Range(0f, 0.5f)] public float pitchVariation = 0.1f;
+    [Range(0f, 1f)] public float volume = 1f;
 }
 
 [System.Serializable]

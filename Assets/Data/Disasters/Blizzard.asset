@@ -13,6 +13,9 @@ MonoBehaviour:
   m_Name: Blizzard
   m_EditorClassIdentifier: Assembly-CSharp::ResourceLossDisaster
   displayName: Blizzard
+  activeFrom: 0
+  timing: 0
+  weight: 1
   firstTurn: 4
   repeatEvery: 4
   visuals:
@@ -27,5 +30,5 @@ MonoBehaviour:
     cameraShake: 0.15
   affects: 
   onlyOneRandomType: 0
-  minLoss: 2
-  maxLoss: 5
+  minLoss: 1
+  maxLoss: 2

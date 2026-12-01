@@ -32,6 +32,12 @@ public class GridManager : MonoBehaviour
     [Tooltip("Optional. Leave empty to get a simple gold disc until you have a real model. Used for every dome.")]
     public GameObject goalPrefab;
 
+    [Tooltip("On: every dome except the first stays hidden (just a blank tile) until the player gets close.")]
+    public bool hideFarDomes = true;
+
+    [Tooltip("How close the player has to be (in tiles, counting steps) before a hidden dome appears.")]
+    [Min(1)] public int domeRevealDistance = 2;
+
     [Tooltip("How many domes the player has to reach to win.")]
     [Min(1)] public int goalCount = 3;
 
@@ -95,6 +101,56 @@ public class GridManager : MonoBehaviour
     // Domes the player has stepped on. A visited dome works like the start tile: you can build out of it on all 4 sides.
     private readonly HashSet<Vector2Int> visitedGoalCells = new HashSet<Vector2Int>();
     public void MarkGoalVisited(Vector2Int c) { if (IsGoal(c)) visitedGoalCells.Add(c); }
+
+    // Hidden-dome support: each dome's marker, and which domes the player has already discovered.
+    private readonly Dictionary<Vector2Int, GameObject> domeMarkers = new Dictionary<Vector2Int, GameObject>();
+    private readonly HashSet<Vector2Int> revealedGoals = new HashSet<Vector2Int>();
+    private PlayerController revealPlayer;
+
+    // True if the player can see this dome (the cellar and the start are always visible).
+    public bool IsRevealed(Vector2Int c) => !IsDome(c) || !hideFarDomes || revealedGoals.Contains(c);
+
+    // Shows any hidden dome that is within reach of the given cell.
+    public void RevealNear(Vector2Int playerCell)
+    {
+        foreach (Vector2Int g in goals)
+        {
+            if (revealedGoals.Contains(g)) continue;
+            if (Manhattan(g, playerCell) <= domeRevealDistance) RevealDome(g);
+        }
+    }
+
+    void RevealDome(Vector2Int g)
+    {
+        revealedGoals.Add(g);
+        if (domeMarkers.TryGetValue(g, out GameObject marker) && marker != null)
+        {
+            marker.SetActive(true);
+            StartCoroutine(PopIn(marker));
+        }
+        SetBlankActive(g, false);
+    }
+
+    // A quick grow-in so a dome doesn't just blink into existence.
+    System.Collections.IEnumerator PopIn(GameObject marker)
+    {
+        Vector3 full = marker.transform.localScale;
+        for (float t = 0f; t < 0.35f; t += Time.deltaTime)
+        {
+            if (marker == null) yield break;
+            float k = t / 0.35f;
+            marker.transform.localScale = full * (1f - (1f - k) * (1f - k));
+            yield return null;
+        }
+        if (marker != null) marker.transform.localScale = full;
+    }
+
+    void Update()
+    {
+        if (!hideFarDomes) return;
+        if (revealPlayer == null) revealPlayer = FindObjectOfType<PlayerController>();
+        if (revealPlayer != null) RevealNear(revealPlayer.CurrentCell);
+    }
 
     private PlacedTile[,] cells;
     private readonly Dictionary<TileDefinition, int> placedCounts = new Dictionary<TileDefinition, int>();
@@ -260,10 +316,25 @@ public class GridManager : MonoBehaviour
                              ", so the domes are only " + usedSpacing + " steps apart. Lower Goal Count or Min Goal Spacing, or enlarge the board.");
         }
 
-        foreach (Vector2Int g in goals)
+        domeMarkers.Clear();
+        revealedGoals.Clear();
+        for (int i = 0; i < goals.Count; i++)
         {
-            SetBlankActive(g, false); // the dome replaces the blank underneath
+            Vector2Int g = goals[i];
             SpawnGoalMarker(g);
+            domeMarkers[g] = goalMarkers[goalMarkers.Count - 1];
+
+            // The first dome is always visible. The others stay hidden (a plain blank tile) until the player is near.
+            if (hideFarDomes && i > 0)
+            {
+                domeMarkers[g].SetActive(false);
+                SetBlankActive(g, true);
+            }
+            else
+            {
+                revealedGoals.Add(g);
+                SetBlankActive(g, false); // the dome replaces the blank underneath
+            }
         }
     }
 

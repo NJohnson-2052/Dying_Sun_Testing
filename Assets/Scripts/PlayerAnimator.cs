@@ -47,7 +47,7 @@ public class PlayerAnimator : MonoBehaviour
     private readonly float[] weights = new float[StateCount];
 
     private int current = -1;
-    private int lastTotal;
+    private int lastTotal = -1; // -1 = take a fresh reading before comparing
     private float collectUntil;
 
     void Awake()
@@ -120,7 +120,7 @@ public class PlayerAnimator : MonoBehaviour
     void OnReset()
     {
         collectUntil = 0f;
-        lastTotal = 0;
+        lastTotal = -1;
     }
 
     void Update()
@@ -129,6 +129,7 @@ public class PlayerAnimator : MonoBehaviour
 
         // Picked something up? (the total went up)
         int total = player.TotalResources;
+        if (lastTotal < 0) lastTotal = total; // starting resources aren't a pickup
         if (total > lastTotal && exists[(int)State.Collect] && (collectWhileWalking || !player.IsMoving))
         {
             collectUntil = Time.time + clips[(int)State.Collect].length;

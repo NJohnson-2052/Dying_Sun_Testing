@@ -36,6 +36,13 @@ public class DisasterManager : MonoBehaviour
     [Tooltip("On: the warning names the disaster that is coming next. Off: it just says 'A disaster'.")]
     [SerializeField] private bool showNextDisaster = true;
 
+    [Header("Safe places")]
+    [Tooltip("On: while the player is standing in a dome, disasters do no damage (the storm still rages outside).")]
+    [SerializeField] private bool safeInDomes = true;
+
+    [Tooltip("On: the ship (the start tile) is a safe place too.")]
+    [SerializeField] private bool safeAtStart = false;
+
     [Header("Game Over")]
     [Tooltip("On: running out of resources ends the run and you have to Restart.")]
     [SerializeField] private bool gameOverWhenNoResources = true;
@@ -106,6 +113,9 @@ public class DisasterManager : MonoBehaviour
     {
         if (!countEveryTileStep) EndTurn();
     }
+
+    // Lets a turn go by without the player moving (used by the Wait crafting option).
+    public void PassTurn() => EndTurn();
 
     void EndTurn()
     {
@@ -218,10 +228,28 @@ public class DisasterManager : MonoBehaviour
 
     // ---------- Striking ----------
 
+    // True while the player is standing somewhere disasters can't hurt them.
+    bool IsPlayerSafe()
+    {
+        if (player == null || grid == null) return false;
+        Vector2Int cell = player.CurrentCell;
+        if (safeInDomes && grid.IsDome(cell)) return true;
+        if (safeAtStart && cell == grid.startCell) return true;
+        return false;
+    }
+
     void Strike(DisasterDefinition disaster)
     {
+        // Sheltered: the storm still shows, but nothing is taken.
+        if (IsPlayerSafe())
+        {
+            active.Add(new ActiveEffect { disaster = disaster, summary = "You were safe inside the dome", startTime = Time.unscaledTime });
+            Debug.Log("Disaster: " + disaster.displayName + " struck on turn " + Turn + " but the player was sheltered.");
+            return;
+        }
+
         int before = player.TotalResources;
-        string summary = disaster.Trigger(new DisasterContext { player = player, grid = grid, turn = Turn });
+        string summary = disaster.Trigger(new DisasterContext { player = player, grid = grid, turn = Turn, turnsActive = TurnsActive(disaster) });
         int after = player.TotalResources;
 
         active.Add(new ActiveEffect { disaster = disaster, summary = summary, startTime = Time.unscaledTime });
@@ -286,6 +314,13 @@ public class DisasterManager : MonoBehaviour
         style.normal.textColor = Color.white;
         GUI.Label(new Rect(0f, y, Screen.width, 24f), "Turn " + Turn, style);
         y += 24f;
+
+        if (IsPlayerSafe())
+        {
+            style.normal.textColor = new Color(0.55f, 1f, 0.65f);
+            GUI.Label(new Rect(0f, y, Screen.width, 22f), "Sheltered: disasters can't hurt you here", style);
+            y += 22f;
+        }
 
         int shown = 0;
 

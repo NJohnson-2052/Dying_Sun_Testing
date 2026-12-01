@@ -15,6 +15,8 @@ MonoBehaviour:
   displayName: Bio Curve
   pathType: 1
   resource: 1
+  gainMin: 1
+  gainMax: 3
   prefab: {fileID: 8172133389188705093, guid: 9f22ac6d72bf35f40967e03ba0ad7f06, type: 3}
   modelRotationOffset: 2
   maxCount: 0

@@ -305,6 +305,26 @@ public static class PathGameTools
     // One click: creates the Blizzard disaster (every 4 turns), adds a Disaster Manager to the scene,
     // and wires the player, the grid and the Blizzard into it.
     // Safe to run again: it reuses what already exists and only adds what's missing.
+    // Gives every resource tile a gain RANGE (1 to 3) if it is still on the old fixed 1.
+    // Tiles you already tuned yourself are left alone. After this, tune each one in its Inspector (Gain Min / Gain Max).
+    [MenuItem("Path Game/Give Resource Tiles A Gain Range")]
+    static void GiveGainRanges()
+    {
+        int changed = 0;
+        foreach (string guid in AssetDatabase.FindAssets("t:TileDefinition"))
+        {
+            var def = AssetDatabase.LoadAssetAtPath<TileDefinition>(AssetDatabase.GUIDToAssetPath(guid));
+            if (def == null || def.resource == ResourceType.None) continue;
+            if (def.gainMin != 1 || def.gainMax != 1) continue;
+
+            def.gainMax = 3;
+            EditorUtility.SetDirty(def);
+            changed++;
+        }
+        AssetDatabase.SaveAssets();
+        Debug.Log("Path Game: " + changed + " resource tile(s) now pay out 1 to 3. Change Gain Min / Gain Max on each Tile Definition to taste.");
+    }
+
     [MenuItem("Path Game/Add Disaster System To Scene")]
     static void AddDisasterSystem()
     {

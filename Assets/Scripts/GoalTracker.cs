@@ -181,6 +181,7 @@ public class GoalTracker : MonoBehaviour
         for (int i = 0; i < grid.Goals.Count; i++)
         {
             Vector2Int cell = grid.Goals[i];
+            if (!grid.IsRevealed(cell)) continue; // hidden domes get no label
             bool visited = player.HasVisited(cell);
             DrawLabel(cam, style, cell, visited ? "Visited" : "Dome " + (i + 1), visited ? Done : Gold);
         }

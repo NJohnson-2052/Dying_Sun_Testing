@@ -15,6 +15,8 @@ MonoBehaviour:
   displayName: Rations Curve
   pathType: 1
   resource: 3
+  gainMin: 1
+  gainMax: 3
   prefab: {fileID: 895202843370212060, guid: 2911b3a48b3d4e54ca12bfe758d598c6, type: 3}
   modelRotationOffset: 2
   maxCount: 0

@@ -17,6 +17,16 @@ public class ResourceLossDisaster : DisasterDefinition
     [Min(0)] public int minLoss = 1;
     [Min(0)] public int maxLoss = 2;
 
+    [Header("Gets worse over time")]
+    [Tooltip("Every turn that passes, the Min Loss grows by this much (it can be a fraction). 0.04 means +1 after 25 turns.")]
+    [Min(0f)] public float minGrowthPerTurn = 0.04f;
+
+    [Tooltip("Every turn that passes, the Max Loss grows by this much. 0.1 means +1 every 10 turns. Set both growth numbers to 0 for a disaster that never changes.")]
+    [Min(0f)] public float maxGrowthPerTurn = 0.1f;
+
+    [Tooltip("The most any one resource can lose in a single strike, however bad it gets. 0 = no cap.")]
+    [Min(0)] public int lossCap = 6;
+
     public override string Trigger(DisasterContext context)
     {
         // 1. Which resources can it hit?
@@ -46,13 +56,16 @@ public class ResourceLossDisaster : DisasterDefinition
         }
 
         // 3. Take the resources and report what was lost.
-        int low = Mathf.Max(0, minLoss);
-        int high = Mathf.Max(low, maxLoss);
+        // The range creeps up the longer the run goes on.
+        float lowF = Mathf.Max(0, minLoss) + minGrowthPerTurn * context.turnsActive;
+        float highF = Mathf.Max(lowF, Mathf.Max(0, maxLoss) + maxGrowthPerTurn * context.turnsActive);
+        if (highF < lowF) highF = lowF;
 
         var lost = new List<string>();
         foreach (ResourceType type in targets)
         {
-            int wanted = UnityEngine.Random.Range(low, high + 1);
+            int wanted = Mathf.RoundToInt(UnityEngine.Random.Range(lowF, highF));
+            if (lossCap > 0) wanted = Mathf.Min(wanted, lossCap);
             int taken = context.player.RemoveResource(type, wanted);
             if (taken > 0) lost.Add("-" + taken + " " + type);
         }

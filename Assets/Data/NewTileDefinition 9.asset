@@ -15,5 +15,8 @@ MonoBehaviour:
   displayName: Scrap Straight
   pathType: 0
   resource: 3
+  gainMin: 1
+  gainMax: 3
   prefab: {fileID: 7729966740817440374, guid: 7610a661abd70a64c9e667de23cd189c, type: 3}
+  modelRotationOffset: 0
   maxCount: 0

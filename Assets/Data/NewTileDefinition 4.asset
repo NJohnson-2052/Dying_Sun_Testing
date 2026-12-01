@@ -15,5 +15,8 @@ MonoBehaviour:
   displayName: Ration Cross
   pathType: 2
   resource: 2
+  gainMin: 1
+  gainMax: 3
   prefab: {fileID: 142147893122743595, guid: 9fd5701a98eb8084fb0006168c5610e4, type: 3}
+  modelRotationOffset: 0
   maxCount: 0

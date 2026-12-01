@@ -15,5 +15,8 @@ MonoBehaviour:
   displayName: Ration Straight
   pathType: 0
   resource: 2
+  gainMin: 1
+  gainMax: 3
   prefab: {fileID: 9092176378851197929, guid: 1664559e06e02bd499829fd097937bb1, type: 3}
+  modelRotationOffset: 0
   maxCount: 0

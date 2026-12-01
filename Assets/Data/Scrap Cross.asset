@@ -15,5 +15,8 @@ MonoBehaviour:
   displayName: Scrap Cross
   pathType: 2
   resource: 2
+  gainMin: 1
+  gainMax: 3
   prefab: {fileID: 7631053609830213120, guid: b41a99d629ec9ce48b556d02f15ea48c, type: 3}
+  modelRotationOffset: 0
   maxCount: 0

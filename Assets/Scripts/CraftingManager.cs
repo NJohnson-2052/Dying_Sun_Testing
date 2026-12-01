@@ -124,6 +124,11 @@ public class CraftingManager : MonoBehaviour
         teleport.cost = new[] { new ResourceCost(ResourceType.Rations, 3), new ResourceCost(ResourceType.Bio, 1) };
         list.Add(teleport);
 
+        var wait = ScriptableObject.CreateInstance<WaitRecipe>();
+        wait.displayName = "Wait";
+        wait.cost = new[] { new ResourceCost(ResourceType.Rations, 1) };
+        list.Add(wait);
+
         return list;
     }
 

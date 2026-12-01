@@ -15,5 +15,8 @@ MonoBehaviour:
   displayName: Bio Straight
   pathType: 0
   resource: 1
+  gainMin: 1
+  gainMax: 3
   prefab: {fileID: 2736286981940999921, guid: d596da049841105468c4b9966911b14d, type: 3}
+  modelRotationOffset: 0
   maxCount: 0
