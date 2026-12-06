@@ -13,8 +13,12 @@ using UnityEngine;
 //
 // This also ends the run: if a disaster leaves the player with no resources at all, it is Game Over.
 //
-// Setup: click Path Game > Add Disaster System To Scene. It makes this object, wires it up,
-// and creates the Blizzard and Meteor disasters for you.
+// Setup: none. This object creates itself when the game starts, so disasters work in any scene that has
+// a Player and a Grid. Which disasters it uses, in this order:
+//   1. The list on this component, if you added one to the scene and filled the list.
+//   2. Any disaster assets inside a folder called Resources/Disasters (for example Assets/Resources/Disasters).
+//   3. The built-in Blizzard and Meteor.
+// (Path Game > Add Disaster System To Scene still works if you want the object in the scene to edit.)
 public class DisasterManager : MonoBehaviour
 {
     [SerializeField] private PlayerController player;
@@ -77,11 +81,63 @@ public class DisasterManager : MonoBehaviour
 
     private bool hadResources; // you can only "run out" after having had some
 
+    // Creates the manager by itself, so nobody has to add it to every scene.
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+    static void AutoCreate()
+    {
+        if (FindObjectOfType<DisasterManager>() != null) return;
+        if (FindObjectOfType<PlayerController>() == null || FindObjectOfType<GridManager>() == null) return;
+        new GameObject("Disasters").AddComponent<DisasterManager>();
+    }
+
     void Awake()
     {
         if (player == null) player = FindObjectOfType<PlayerController>();
         if (grid == null) grid = FindObjectOfType<GridManager>();
+
+        // Nothing in the list? Look in Resources/Disasters, then fall back to the built-in ones.
+        disasters.RemoveAll(d => d == null);
+        if (disasters.Count == 0) disasters.AddRange(Resources.LoadAll<DisasterDefinition>("Disasters"));
+        if (disasters.Count == 0) disasters.AddRange(BuildDefaultDisasters());
+
         ScheduleNextPool();
+    }
+
+    // The starter disasters, used when no assets are found. Same numbers as the ones the menu item creates.
+    public static List<DisasterDefinition> BuildDefaultDisasters()
+    {
+        var list = new List<DisasterDefinition>();
+
+        var blizzard = ScriptableObject.CreateInstance<ResourceLossDisaster>();
+        blizzard.displayName = "Blizzard";
+        blizzard.firstTurn = 4;
+        blizzard.repeatEvery = 4;
+        blizzard.minLoss = 1;
+        blizzard.maxLoss = 2;
+        list.Add(blizzard);
+
+        // The Meteor: only possible once you have visited the Cellar, and it takes a lot more.
+        var meteor = ScriptableObject.CreateInstance<ResourceLossDisaster>();
+        meteor.displayName = "Meteor";
+        meteor.activeFrom = DisasterStage.AfterCellarVisited;
+        meteor.weight = 2f;
+        meteor.minLoss = 2;
+        meteor.maxLoss = 3;
+        meteor.visuals = new DisasterVisuals
+        {
+            tint = new Color(1f, 0.4f, 0.1f, 0.28f),
+            particleColor = new Color(1f, 0.65f, 0.25f, 1f),
+            particleCount = 90,
+            fallSpeed = 900f,
+            sideDrift = 350f,
+            sizeRange = new Vector2(4f, 10f),
+            streaks = true,
+            duration = 3f,
+            cameraShake = 0.45f
+        };
+        list.Add(meteor);
+
+        return list;
     }
 
     void OnEnable()
