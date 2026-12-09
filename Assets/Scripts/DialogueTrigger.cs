@@ -8,6 +8,7 @@ public class DialogueCharacter
     public string name;
     public Sprite icon;
 
+
     [Header("Voice")]
     [Tooltip("Short talking sounds, one is picked at random as the text types. Empty = use the Dialogue Manager's default blips.")]
     public AudioClip[] voiceBlips;
@@ -19,6 +20,7 @@ public class DialogueCharacter
 [System.Serializable]
 public class DialogueLine
 {
+
     public DialogueCharacter character;
     [TextArea(3, 10)]
     public string line;
@@ -33,16 +35,20 @@ public class Dialogue
 
 public class DialogueTrigger : MonoBehaviour
 {
+
+    public bool firstDialogue = false;
+
     public Dialogue dialogue;
 
     public void TriggerDialogue()
     {
         DialogueManager.Instance.StartDialogue(dialogue);
+        firstDialogue = true;
     }
 
-    private void OnTriggerEnter(Collider collision)
+    private void OnTriggerStay(Collider collision)
     {
-        if (collision.tag == "Player")
+        if (collision.tag == "Player" && !firstDialogue)
         {
             TriggerDialogue();
             Debug.Log("Some Bullshit");

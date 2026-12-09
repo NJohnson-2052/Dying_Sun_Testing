@@ -431,8 +431,8 @@ MonoBehaviour:
   - {fileID: 0}
   - {fileID: 0}
   - {fileID: 0}
-  - {fileID: 11400000, guid: bc7142864e38a8a49a7f44272ea23926, type: 2}
-  - {fileID: 11400000, guid: dcec6af0f938c764e8e9f15d9c8201f2, type: 2}
+  - {fileID: 0}
+  - {fileID: 0}
   countEveryTileStep: 1
   poolGapMin: 3
   poolGapMax: 5
@@ -455,7 +455,7 @@ Transform:
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 0}
-  m_RootOrder: 9
+  m_RootOrder: 10
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!4 &229084875 stripped
 Transform:
@@ -712,7 +712,7 @@ Transform:
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 0}
-  m_RootOrder: 4
+  m_RootOrder: 5
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &541847553
 GameObject:
@@ -929,7 +929,7 @@ Transform:
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 0}
-  m_RootOrder: 2
+  m_RootOrder: 3
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &662839460
 GameObject:
@@ -1080,7 +1080,7 @@ Transform:
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 0}
-  m_RootOrder: 1
+  m_RootOrder: 2
   m_LocalEulerAnglesHint: {x: 50, y: -30, z: 0}
 --- !u!1 &722986427
 GameObject:
@@ -1249,7 +1249,7 @@ Transform:
   - {fileID: 983431793}
   - {fileID: 990936929}
   m_Father: {fileID: 0}
-  m_RootOrder: 3
+  m_RootOrder: 4
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &963194225
 GameObject:
@@ -2008,7 +2008,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: -8679921383154817045, guid: bac5535b952b3c54f8a7609448429f5a, type: 3}
       propertyPath: m_RootOrder
-      value: 6
+      value: 7
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: bac5535b952b3c54f8a7609448429f5a, type: 3}
       propertyPath: m_LocalScale.x
@@ -2150,7 +2150,7 @@ Transform:
   m_Children:
   - {fileID: 229084875}
   m_Father: {fileID: 0}
-  m_RootOrder: 7
+  m_RootOrder: 8
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &1185100173
 MonoBehaviour:
@@ -2291,7 +2291,7 @@ Transform:
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 0}
-  m_RootOrder: 10
+  m_RootOrder: 11
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1614457959
 GameObject:
@@ -2428,6 +2428,63 @@ MonoBehaviour:
   m_hasFontAssetChanged: 0
   m_baseMaterial: {fileID: 0}
   m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
+--- !u!1001 &1622945238
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 2174553093592698444, guid: 58f05e5e9f46174468a12a5c3fe1aca1, type: 3}
+      propertyPath: m_Name
+      value: Tile_B_C
+      objectReference: {fileID: 0}
+    - target: {fileID: 8473888407854888257, guid: 58f05e5e9f46174468a12a5c3fe1aca1, type: 3}
+      propertyPath: m_RootOrder
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 8473888407854888257, guid: 58f05e5e9f46174468a12a5c3fe1aca1, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: -104.36667
+      objectReference: {fileID: 0}
+    - target: {fileID: 8473888407854888257, guid: 58f05e5e9f46174468a12a5c3fe1aca1, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8473888407854888257, guid: 58f05e5e9f46174468a12a5c3fe1aca1, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: -109.72603
+      objectReference: {fileID: 0}
+    - target: {fileID: 8473888407854888257, guid: 58f05e5e9f46174468a12a5c3fe1aca1, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 8473888407854888257, guid: 58f05e5e9f46174468a12a5c3fe1aca1, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8473888407854888257, guid: 58f05e5e9f46174468a12a5c3fe1aca1, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8473888407854888257, guid: 58f05e5e9f46174468a12a5c3fe1aca1, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8473888407854888257, guid: 58f05e5e9f46174468a12a5c3fe1aca1, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8473888407854888257, guid: 58f05e5e9f46174468a12a5c3fe1aca1, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8473888407854888257, guid: 58f05e5e9f46174468a12a5c3fe1aca1, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 58f05e5e9f46174468a12a5c3fe1aca1, type: 3}
 --- !u!1 &1693933372
 GameObject:
   m_ObjectHideFlags: 0
@@ -2575,6 +2632,7 @@ GameObject:
   - component: {fileID: 1839681344}
   - component: {fileID: 1839681343}
   - component: {fileID: 1839681342}
+  - component: {fileID: 1839681347}
   m_Layer: 0
   m_Name: 'DialogueBoxTrigger '
   m_TagString: Untagged
@@ -2594,11 +2652,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2615db14a1d2c0242bf6203df68e484e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  firstDialogue: 0
   dialogue:
     dialogueLines:
     - character:
         name: Werm
-        icon: {fileID: 960052986, guid: 344fd486831103f48a551cf762b3130f, type: 3}
+        icon: {fileID: 910545926, guid: d803f07eb36db1a4f8f759c6b78a74e6, type: 3}
         voiceBlips:
         - {fileID: 0}
         pitch: 1
@@ -2616,7 +2675,7 @@ MonoBehaviour:
         time.
     - character:
         name: Werm
-        icon: {fileID: 960052986, guid: 344fd486831103f48a551cf762b3130f, type: 3}
+        icon: {fileID: 910545926, guid: d803f07eb36db1a4f8f759c6b78a74e6, type: 3}
         voiceBlips: []
         pitch: 1
         pitchVariation: 0.1
@@ -2633,7 +2692,7 @@ MonoBehaviour:
         our mission.
     - character:
         name: Werm
-        icon: {fileID: 960052986, guid: 344fd486831103f48a551cf762b3130f, type: 3}
+        icon: {fileID: 910545926, guid: d803f07eb36db1a4f8f759c6b78a74e6, type: 3}
         voiceBlips: []
         pitch: 1
         pitchVariation: 0.1
@@ -2657,7 +2716,7 @@ MonoBehaviour:
       line: What are you doing?
     - character:
         name: MIDAS
-        icon: {fileID: 1519617294, guid: b22a9074181d47d4287d37e82b2274a7, type: 3}
+        icon: {fileID: -213568075, guid: 5723ec44a61b02b448ec895e00a591e6, type: 3}
         voiceBlips: []
         pitch: 1
         pitchVariation: 0.1
@@ -2691,7 +2750,7 @@ MonoBehaviour:
         material throughout the area
     - character:
         name: Werm
-        icon: {fileID: 960052986, guid: 344fd486831103f48a551cf762b3130f, type: 3}
+        icon: {fileID: 910545926, guid: d803f07eb36db1a4f8f759c6b78a74e6, type: 3}
         voiceBlips: []
         pitch: 1
         pitchVariation: 0.1
@@ -2708,7 +2767,7 @@ MonoBehaviour:
         order to reach your destinations.
     - character:
         name: MIDAS
-        icon: {fileID: 1519617294, guid: b22a9074181d47d4287d37e82b2274a7, type: 3}
+        icon: {fileID: -213568075, guid: 5723ec44a61b02b448ec895e00a591e6, type: 3}
         voiceBlips: []
         pitch: 1
         pitchVariation: 0.1
@@ -2725,7 +2784,7 @@ MonoBehaviour:
       line: Ok well let's get going then. I'm freezing my ass off.
     - character:
         name: MIDAS
-        icon: {fileID: -1940142591, guid: c5d0808fcd86a0b4ca466f925a8b1ba4, type: 3}
+        icon: {fileID: 1763721055, guid: 1a9725a4fe315d442a8c2ba353b750e8, type: 3}
         voiceBlips: []
         pitch: 1
         pitchVariation: 0.1
@@ -2734,7 +2793,7 @@ MonoBehaviour:
         it to the colony.
     - character:
         name: Werm
-        icon: {fileID: 960052986, guid: 344fd486831103f48a551cf762b3130f, type: 3}
+        icon: {fileID: 910545926, guid: d803f07eb36db1a4f8f759c6b78a74e6, type: 3}
         voiceBlips: []
         pitch: 1
         pitchVariation: 0.1
@@ -2818,14 +2877,37 @@ Transform:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1839681341}
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -8.74, y: -1.74, z: -24.7}
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: -9.03, y: -1.74, z: -24.7}
   m_LocalScale: {x: 0.39012, y: 0.39012, z: 0.39012}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 0}
-  m_RootOrder: 11
+  m_RootOrder: 17
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1839681347
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1839681341}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 256e375984be84c47a68dace068b55c7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  Dialogue1: {fileID: 1839681342}
+  dialogue:
+    dialogueLines:
+    - character:
+        name: Werm
+        icon: {fileID: 910545926, guid: d803f07eb36db1a4f8f759c6b78a74e6, type: 3}
+        voiceBlips: []
+        pitch: 0
+        pitchVariation: 0
+        volume: 0
+      line: Wow more dialogue
 --- !u!1 &2058655594
 GameObject:
   m_ObjectHideFlags: 0
@@ -2886,7 +2968,7 @@ Transform:
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 0}
-  m_RootOrder: 5
+  m_RootOrder: 6
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &2080567178
 GameObject:
@@ -3458,5 +3540,5 @@ Transform:
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 0}
-  m_RootOrder: 8
+  m_RootOrder: 9
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
