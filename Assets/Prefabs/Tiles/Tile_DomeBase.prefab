@@ -93,6 +93,8 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 3875251589002855335}
+  - component: {fileID: 6024365839137391254}
+  - component: {fileID: 6130137848695039240}
   m_Layer: 0
   m_Name: Tile_DomeBase
   m_TagString: Untagged
@@ -116,3 +118,144 @@ Transform:
   m_Father: {fileID: 0}
   m_RootOrder: 0
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &6024365839137391254
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2494600647204336846}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 409eb95c79cece742a29adcd87742f8f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  dialogue:
+    dialogueLines:
+    - character:
+        name: Werm
+        icon: {fileID: 910545926, guid: d803f07eb36db1a4f8f759c6b78a74e6, type: 3}
+        voiceBlips: []
+        pitch: 0
+        pitchVariation: 0
+        volume: 0
+      line: '*Huff* *Huff*'
+    - character:
+        name: Werm
+        icon: {fileID: 1083815198, guid: 8a53b0dc3b53a6844b27f9a0b3911849, type: 3}
+        voiceBlips: []
+        pitch: 0
+        pitchVariation: 0
+        volume: 0
+      line: Wow, this place is a lot larger than I thought
+    - character:
+        name: MIDAS
+        icon: {fileID: -213568075, guid: 5723ec44a61b02b448ec895e00a591e6, type: 3}
+        voiceBlips: []
+        pitch: 0
+        pitchVariation: 0
+        volume: 0
+      line: Yes, it appears from the architecture that this was primarily used for
+        agriculture.
+    - character:
+        name: Werm
+        icon: {fileID: -62903176, guid: e40767446164721469e2aee54e0656b0, type: 3}
+        voiceBlips: []
+        pitch: 0
+        pitchVariation: 0
+        volume: 0
+      line: An agricultural colony?
+    - character:
+        name: MIDAS
+        icon: {fileID: 254973328, guid: 54d35f25c33e08e43a6a55828a1a0321, type: 3}
+        voiceBlips: []
+        pitch: 0
+        pitchVariation: 0
+        volume: 0
+      line: Precisely. An agricolony.
+    - character:
+        name: Werm
+        icon: {fileID: 910545926, guid: d803f07eb36db1a4f8f759c6b78a74e6, type: 3}
+        voiceBlips: []
+        pitch: 0
+        pitchVariation: 0
+        volume: 0
+      line: "Right\u2026"
+    - character:
+        name: Werm
+        icon: {fileID: -62903176, guid: e40767446164721469e2aee54e0656b0, type: 3}
+        voiceBlips: []
+        pitch: 0
+        pitchVariation: 0
+        volume: 0
+      line: "\u2026Hey M.I.D.A.S?"
+    - character:
+        name: MIDAS
+        icon: {fileID: 196483101, guid: 680f85e403ea5f34795bbacf59366198, type: 3}
+        voiceBlips: []
+        pitch: 0
+        pitchVariation: 0
+        volume: 0
+      line: Yes?
+    - character:
+        name: Werm
+        icon: {fileID: 1083815198, guid: 8a53b0dc3b53a6844b27f9a0b3911849, type: 3}
+        voiceBlips: []
+        pitch: 0
+        pitchVariation: 0
+        volume: 0
+      line: What happened to the horizon?!
+    - character:
+        name: MIDAS
+        icon: {fileID: -213568075, guid: 5723ec44a61b02b448ec895e00a591e6, type: 3}
+        voiceBlips: []
+        pitch: 0
+        pitchVariation: 0
+        volume: 0
+      line: 'Oh yes, I had picked that up on my scans not too long ago. '
+    - character:
+        name: MIDAS
+        icon: {fileID: -213568075, guid: 5723ec44a61b02b448ec895e00a591e6, type: 3}
+        voiceBlips: []
+        pitch: 0
+        pitchVariation: 0
+        volume: 0
+      line: That is a class 5 ice storm, incredibly lethal and dangerous to organic
+        life forms.
+    - character:
+        name: Werm
+        icon: {fileID: -62903176, guid: e40767446164721469e2aee54e0656b0, type: 3}
+        voiceBlips: []
+        pitch: 0
+        pitchVariation: 0
+        volume: 0
+      line: "\u2026"
+    - character:
+        name: MIDAS
+        icon: {fileID: 196483101, guid: 680f85e403ea5f34795bbacf59366198, type: 3}
+        voiceBlips: []
+        pitch: 0
+        pitchVariation: 0
+        volume: 0
+      line: Seeking shelter would be strongly advised.
+    - character:
+        name: Werm
+        icon: {fileID: -1385008434, guid: 3c5a351ceaadf67498d0b29353227a68, type: 3}
+        voiceBlips: []
+        pitch: 0
+        pitchVariation: 0
+        volume: 0
+      line: "YOU DON\u2019T SAY?!"
+--- !u!65 &6130137848695039240
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2494600647204336846}
+  m_Material: {fileID: 0}
+  m_IsTrigger: 1
+  m_Enabled: 1
+  serializedVersion: 2
+  m_Size: {x: 6.319397, y: 1, z: 6.319397}
+  m_Center: {x: 0, y: 0, z: 0}

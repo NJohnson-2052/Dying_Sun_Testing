@@ -94,6 +94,8 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 186709389722803707}
+  - component: {fileID: 1227122707}
+  - component: {fileID: 1227122706}
   m_Layer: 0
   m_Name: Tile_Dome
   m_TagString: Untagged
@@ -117,3 +119,415 @@ Transform:
   m_Father: {fileID: 0}
   m_RootOrder: 0
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1227122707
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6761545184518630133}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 50bff97db8f6eb246a1565c80ef8f60c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  dialogue:
+    dialogueLines:
+    - character:
+        name: Werm
+        icon: {fileID: -62903176, guid: e40767446164721469e2aee54e0656b0, type: 3}
+        voiceBlips: []
+        pitch: 0
+        pitchVariation: 0
+        volume: 0
+      line: This place is crazy. What happened?
+    - character:
+        name: MIDAS
+        icon: {fileID: -213568075, guid: 5723ec44a61b02b448ec895e00a591e6, type: 3}
+        voiceBlips: []
+        pitch: 0
+        pitchVariation: 0
+        volume: 0
+      line: "I\u2019ve just done some preliminary scans and it seems most of the
+        damage is weather related but there is something strange pinging from the
+        center terminal."
+    - character:
+        name: MIDAS
+        icon: {fileID: 196483101, guid: 680f85e403ea5f34795bbacf59366198, type: 3}
+        voiceBlips: []
+        pitch: 0
+        pitchVariation: 0
+        volume: 0
+      line: I would tread with caution.
+    - character:
+        name: Werm
+        icon: {fileID: 910545926, guid: d803f07eb36db1a4f8f759c6b78a74e6, type: 3}
+        voiceBlips: []
+        pitch: 0
+        pitchVariation: 0
+        volume: 0
+      line: Something strange? *sigh* What does that mean?
+    - character:
+        name: MIDAS
+        icon: {fileID: 196483101, guid: 680f85e403ea5f34795bbacf59366198, type: 3}
+        voiceBlips: []
+        pitch: 0
+        pitchVariation: 0
+        volume: 0
+      line: Well. There seems to be a program running on the systems here. On further
+        analysis, the systems here are stable and surprisingly in a functioning condition.
+    - character:
+        name: Werm
+        icon: {fileID: 910545926, guid: d803f07eb36db1a4f8f759c6b78a74e6, type: 3}
+        voiceBlips: []
+        pitch: 0
+        pitchVariation: 0
+        volume: 0
+      line: "Ah\u2026 I don\u2019t think I want to know but I will ask. Can you check
+        the systems\u2026 to make sure nothing will kill us or worse?"
+    - character:
+        name: MIDAS
+        icon: {fileID: -1459594654, guid: 3c76858bb4e0d744c852ac254dc8ca56, type: 3}
+        voiceBlips: []
+        pitch: 0
+        pitchVariation: 0
+        volume: 0
+      line: Initializing systems check now. Timer started. 5. 4. 3.
+    - character:
+        name: Werm
+        icon: {fileID: 1083815198, guid: 8a53b0dc3b53a6844b27f9a0b3911849, type: 3}
+        voiceBlips: []
+        pitch: 0
+        pitchVariation: 0
+        volume: 0
+      line: "Okay, I don\u2019t need a live countdown. Just tell me when it's ready."
+    - character:
+        name: MIDAS
+        icon: {fileID: 254973328, guid: 54d35f25c33e08e43a6a55828a1a0321, type: 3}
+        voiceBlips: []
+        pitch: 0
+        pitchVariation: 0
+        volume: 0
+      line: ...
+    - character:
+        name: MIDAS
+        icon: {fileID: -213568075, guid: 5723ec44a61b02b448ec895e00a591e6, type: 3}
+        voiceBlips: []
+        pitch: 0
+        pitchVariation: 0
+        volume: 0
+      line: "System report ready. There seems to be a\u2026 well\u2026 an AI loaded
+        onto the system in this Agricolony."
+    - character:
+        name: Werm
+        icon: {fileID: -62903176, guid: e40767446164721469e2aee54e0656b0, type: 3}
+        voiceBlips: []
+        pitch: 0
+        pitchVariation: 0
+        volume: 0
+      line: ...
+    - character:
+        name: Werm
+        icon: {fileID: 910545926, guid: d803f07eb36db1a4f8f759c6b78a74e6, type: 3}
+        voiceBlips: []
+        pitch: 0
+        pitchVariation: 0
+        volume: 0
+      line: "Wait\u2026 another AI like you?"
+    - character:
+        name: MIDAS
+        icon: {fileID: 196483101, guid: 680f85e403ea5f34795bbacf59366198, type: 3}
+        voiceBlips: []
+        pitch: 0
+        pitchVariation: 0
+        volume: 0
+      line: Yes. Precisely.
+    - character:
+        name: Werm
+        icon: {fileID: -62903176, guid: e40767446164721469e2aee54e0656b0, type: 3}
+        voiceBlips: []
+        pitch: 0
+        pitchVariation: 0
+        volume: 0
+      line: Eclet.
+    - character:
+        name: MIDAS
+        icon: {fileID: 196483101, guid: 680f85e403ea5f34795bbacf59366198, type: 3}
+        voiceBlips: []
+        pitch: 0
+        pitchVariation: 0
+        volume: 0
+      line: Werm. Language.
+    - character:
+        name: Werm
+        icon: {fileID: -62903176, guid: e40767446164721469e2aee54e0656b0, type: 3}
+        voiceBlips: []
+        pitch: 0
+        pitchVariation: 0
+        volume: 0
+      line: "Tch. Anyways, this AI. Is it a good AI, a bad AI, or like\u2026 what?"
+    - character:
+        name: MIDAS
+        icon: {fileID: -213568075, guid: 5723ec44a61b02b448ec895e00a591e6, type: 3}
+        voiceBlips: []
+        pitch: 0
+        pitchVariation: 0
+        volume: 0
+      line: According to my readings, I can conclude that there is a 60% chance they
+        are not hostile. The other 40% accounts for the potential threat and or explosion
+        of the entire colony.
+    - character:
+        name: MIDAS
+        icon: {fileID: 254973328, guid: 54d35f25c33e08e43a6a55828a1a0321, type: 3}
+        voiceBlips: []
+        pitch: 0
+        pitchVariation: 0
+        volume: 0
+      line: Though, I would put my chips on the former.
+    - character:
+        name: Werm
+        icon: {fileID: -62903176, guid: e40767446164721469e2aee54e0656b0, type: 3}
+        voiceBlips: []
+        pitch: 0
+        pitchVariation: 0
+        volume: 0
+      line: Perfect, 60%, those are better odds then normal.
+    - character:
+        name: Werm
+        icon: {fileID: -62903176, guid: e40767446164721469e2aee54e0656b0, type: 3}
+        voiceBlips: []
+        pitch: 0
+        pitchVariation: 0
+        volume: 0
+      line: Let's see what we're looking at. It can't be that bad.
+    - character:
+        name: Duskfall
+        icon: {fileID: 831230723, guid: ce12e9c15c962ab4f8de6d56b4436466, type: 3}
+        voiceBlips: []
+        pitch: 0
+        pitchVariation: 0
+        volume: 0
+      line: "Hehehehehe\u2026 KYAHAHAHAHAAHAHA!"
+    - character:
+        name: Werm
+        icon: {fileID: 910545926, guid: d803f07eb36db1a4f8f759c6b78a74e6, type: 3}
+        voiceBlips: []
+        pitch: 0
+        pitchVariation: 0
+        volume: 0
+      line: "What in the\u2026"
+    - character:
+        name: Duskfall
+        icon: {fileID: 831230723, guid: ce12e9c15c962ab4f8de6d56b4436466, type: 3}
+        voiceBlips: []
+        pitch: 0
+        pitchVariation: 0
+        volume: 0
+      line: Bow down before the one. The only. Destroyer of worlds! Ender of universes!
+        Henrich Duskfall!
+    - character:
+        name: MIDAS
+        icon: {fileID: 1763721055, guid: 1a9725a4fe315d442a8c2ba353b750e8, type: 3}
+        voiceBlips: []
+        pitch: 0
+        pitchVariation: 0
+        volume: 0
+      line: This seems like an entertainment AI by my account.
+    - character:
+        name: Duskfall
+        icon: {fileID: 831230723, guid: ce12e9c15c962ab4f8de6d56b4436466, type: 3}
+        voiceBlips: []
+        pitch: 0
+        pitchVariation: 0
+        volume: 0
+      line: "Kekeke\u2026 Who are you calling entertainment? The people of this world
+        love and fear me equally!"
+    - character:
+        name: Werm
+        icon: {fileID: -62903176, guid: e40767446164721469e2aee54e0656b0, type: 3}
+        voiceBlips: []
+        pitch: 0
+        pitchVariation: 0
+        volume: 0
+      line: Oh, you can hear him too?
+    - character:
+        name: MIDAS
+        icon: {fileID: -213568075, guid: 5723ec44a61b02b448ec895e00a591e6, type: 3}
+        voiceBlips: []
+        pitch: 0
+        pitchVariation: 0
+        volume: 0
+      line: It seems when you interacted with the terminal they gained access to
+        our private communication frequency.
+    - character:
+        name: Duskfall
+        icon: {fileID: 1203106025, guid: 7364df6b1f69c104981cdee16235a88c, type: 3}
+        voiceBlips: []
+        pitch: 0
+        pitchVariation: 0
+        volume: 0
+      line: Hehe very observant! 10 billion points to you Bluey!
+    - character:
+        name: MIDAS
+        icon: {fileID: -444680031, guid: 9b3f264ae6368a34ab09f484fc1cd709, type: 3}
+        voiceBlips: []
+        pitch: 0
+        pitchVariation: 0
+        volume: 0
+      line: "\u2026"
+    - character:
+        name: Werm
+        icon: {fileID: 1083815198, guid: 8a53b0dc3b53a6844b27f9a0b3911849, type: 3}
+        voiceBlips: []
+        pitch: 0
+        pitchVariation: 0
+        volume: 0
+      line: "He\u2019s talking to you, Bluey."
+    - character:
+        name: MIDAS
+        icon: {fileID: 196483101, guid: 680f85e403ea5f34795bbacf59366198, type: 3}
+        voiceBlips: []
+        pitch: 0
+        pitchVariation: 0
+        volume: 0
+      line: My name is this Mediation, Instruction, and Decompressant Arsenal Servant.
+        But you call me M1-Arsenal Ser-
+    - character:
+        name: Werm
+        icon: {fileID: 910545926, guid: d803f07eb36db1a4f8f759c6b78a74e6, type: 3}
+        voiceBlips: []
+        pitch: 0
+        pitchVariation: 0
+        volume: 0
+      line: "-Yeah, I know\u2026 nevermind."
+    - character:
+        name: Duskfall
+        icon: {fileID: 831230723, guid: ce12e9c15c962ab4f8de6d56b4436466, type: 3}
+        voiceBlips: []
+        pitch: 0
+        pitchVariation: 0
+        volume: 0
+      line: MIDAS, of course! Another king beside us, Minion.
+    - character:
+        name: MIDAS
+        icon: {fileID: 196483101, guid: 680f85e403ea5f34795bbacf59366198, type: 3}
+        voiceBlips: []
+        pitch: 0
+        pitchVariation: 0
+        volume: 0
+      line: "I believe he\u2019s talking to you, Minion."
+    - character:
+        name: Werm
+        icon: {fileID: 910545926, guid: d803f07eb36db1a4f8f759c6b78a74e6, type: 3}
+        voiceBlips: []
+        pitch: 0
+        pitchVariation: 0
+        volume: 0
+      line: Wait what?
+    - character:
+        name: Duskfall
+        icon: {fileID: 1203106025, guid: 7364df6b1f69c104981cdee16235a88c, type: 3}
+        voiceBlips: []
+        pitch: 0
+        pitchVariation: 0
+        volume: 0
+      line: "So you\u2019ve rubbed my lamp, what are your three wishes?"
+    - character:
+        name: Werm
+        icon: {fileID: -1385008434, guid: 3c5a351ceaadf67498d0b29353227a68, type: 3}
+        voiceBlips: []
+        pitch: 0
+        pitchVariation: 0
+        volume: 0
+      line: WHAT? I DID NOT RUB YOU!
+    - character:
+        name: MIDAS
+        icon: {fileID: 1763721055, guid: 1a9725a4fe315d442a8c2ba353b750e8, type: 3}
+        voiceBlips: []
+        pitch: 0
+        pitchVariation: 0
+        volume: 0
+      line: "You rubbed him? I\u2019m sorry if I never noticed your needs Werm. I
+        know this trip has been long and rough for you. I\u2019ll try better."
+    - character:
+        name: Werm
+        icon: {fileID: -1385008434, guid: 3c5a351ceaadf67498d0b29353227a68, type: 3}
+        voiceBlips: []
+        pitch: 0
+        pitchVariation: 0
+        volume: 0
+      line: NO! STOP!
+    - character:
+        name: Werm
+        icon: {fileID: 910545926, guid: d803f07eb36db1a4f8f759c6b78a74e6, type: 3}
+        voiceBlips: []
+        pitch: 0
+        pitchVariation: 0
+        volume: 0
+      line: "Okay\u2026 please tell us who and what you are before things get more
+        out of hand."
+    - character:
+        name: Duskfall
+        icon: {fileID: 831230723, guid: ce12e9c15c962ab4f8de6d56b4436466, type: 3}
+        voiceBlips: []
+        pitch: 0
+        pitchVariation: 0
+        volume: 0
+      line: "I see! For your first wish, information\u2026 Very respectable\u2026
+        Many heroes have lived and died for the pursuit of knowledge so I can\u2019t
+        fault you for seeking out such a thing. "
+    - character:
+        name: Duskfall
+        icon: {fileID: 831230723, guid: ce12e9c15c962ab4f8de6d56b4436466, type: 3}
+        voiceBlips: []
+        pitch: 0
+        pitchVariation: 0
+        volume: 0
+      line: A very respectable wish. What a good first wish. As I said, I am Henrich
+        Duskfall. Destroyer of Worlds. Ender of Universes! Henrich Duskfall!
+    - character:
+        name: Werm
+        icon: {fileID: -62903176, guid: e40767446164721469e2aee54e0656b0, type: 3}
+        voiceBlips: []
+        pitch: 0
+        pitchVariation: 0
+        volume: 0
+      line: Destroyer of Worlds? Ender of Universes? What did we stumble on?
+    - character:
+        name: MIDAS
+        icon: {fileID: 1763721055, guid: 1a9725a4fe315d442a8c2ba353b750e8, type: 3}
+        voiceBlips: []
+        pitch: 0
+        pitchVariation: 0
+        volume: 0
+      line: I believe this is what they refer to as hyperbole. I doubt this AI is
+        actually a destroyer or ender of any kind.
+    - character:
+        name: MIDAS
+        icon: {fileID: 196483101, guid: 680f85e403ea5f34795bbacf59366198, type: 3}
+        voiceBlips: []
+        pitch: 0
+        pitchVariation: 0
+        volume: 0
+      line: Though something about them really makes me want to know more.
+    - character:
+        name: Werm
+        icon: {fileID: 910545926, guid: d803f07eb36db1a4f8f759c6b78a74e6, type: 3}
+        voiceBlips: []
+        pitch: 0
+        pitchVariation: 0
+        volume: 0
+      line: "Oh no. Please don't\u2026"
+--- !u!65 &1227122706
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6761545184518630133}
+  m_Material: {fileID: 0}
+  m_IsTrigger: 1
+  m_Enabled: 1
+  serializedVersion: 2
+  m_Size: {x: 1.2638016, y: 1, z: 1.2147064}
+  m_Center: {x: 0.0018424988, y: 0, z: 0.013023376}

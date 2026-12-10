@@ -91,18 +91,66 @@ TextureImporter:
     forceMaximumCompressionQuality_BC6H_BC7: 0
   spriteSheet:
     serializedVersion: 2
-    sprites: []
+    sprites:
+    - serializedVersion: 2
+      name: D-Serious_0
+      rect:
+        serializedVersion: 2
+        x: 256
+        y: 961
+        width: 5
+        height: 27
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d9751381d929cf94fb95656f903f315f
+      internalID: -684481114
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: D-Serious_1
+      rect:
+        serializedVersion: 2
+        x: 274
+        y: 306
+        width: 1060
+        height: 1478
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: bc0050d1dbd76164b9b7de2c218f13d1
+      internalID: -153774705
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
     outline: []
     physicsShape: []
     bones: []
-    spriteID: 
+    spriteID: 013eb3a62c4a3bc4c81b3e124c9764c8
     internalID: 0
     vertices: []
     indices: 
     edges: []
     weights: []
     secondaryTextures: []
-    nameFileIdTable: {}
+    nameFileIdTable:
+      D-Serious_0: -684481114
+      D-Serious_1: -153774705
+      D-Serious_2: 1628031654
+      D-Serious_3: 1420029443
+      D-Serious_4: 719887205
+      D-Serious_5: -892951139
   spritePackingTag: 
   pSDRemoveMatte: 0
   pSDShowRemoveMatteOption: 0
