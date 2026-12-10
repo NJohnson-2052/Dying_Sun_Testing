@@ -45,7 +45,10 @@ public class WinScreen : MonoBehaviour
     };
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
-    static void AutoCreate()
+    static void AutoCreate() { Ensure(); }
+
+    // Makes sure there is one Win Screen. Safe to call any number of times.
+    public static void Ensure()
     {
         if (FindObjectOfType<WinScreen>() != null) return;
         new GameObject("WinScreen").AddComponent<WinScreen>();

@@ -181,6 +181,11 @@ public class PlayerController : MonoBehaviour
         transform.position = CellToStandPoint(CurrentCell);
         GiveStartingResources();
         RefreshUI();
+
+        // The on-screen HUD pieces. They also start themselves, but this makes sure they exist in builds.
+        GameHud.Ensure();
+        ControlsHud.Ensure();
+        WinScreen.Ensure();
     }
 
     void GiveStartingResources()

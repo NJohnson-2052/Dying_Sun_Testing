@@ -31,7 +31,10 @@ public class ControlsHud : MonoBehaviour
     }
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
-    static void AutoCreate()
+    static void AutoCreate() { Ensure(); }
+
+    // Makes sure there is one Controls HUD. Safe to call any number of times.
+    public static void Ensure()
     {
         if (FindObjectOfType<ControlsHud>() != null) return;
         if (FindObjectOfType<PlayerController>() == null) return;

@@ -70,7 +70,11 @@ public class GameHud : MonoBehaviour
     }
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
-    static void AutoCreate()
+    static void AutoCreate() { Ensure(); }
+
+    // Makes sure there is one Game HUD. Safe to call any number of times (the Player calls it too,
+    // so the HUD exists in builds even if the automatic start-up hook doesn't run).
+    public static void Ensure()
     {
         if (FindObjectOfType<GameHud>() != null) return;
         if (FindObjectOfType<PlayerController>() == null || FindObjectOfType<GridManager>() == null) return;

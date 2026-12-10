@@ -691,6 +691,39 @@ public static class PathGameTools
     }
 
     // Makes the "Resource Colors" object, where the Bio / Scrap / Rations colours are changed.
+    // Puts the Game HUD, Controls HUD and Win Screen into the scene itself, so they are certain to be in a build.
+    // Safe to run again. Remember to save the scene (Ctrl+S).
+    [MenuItem("Path Game/Add HUD And Win Screen To Scene")]
+    static void AddHudToScene()
+    {
+        int added = 0;
+        if (Object.FindObjectOfType<GameHud>() == null)
+        {
+            var go = new GameObject("Game HUD");
+            go.AddComponent<GameHud>();
+            Undo.RegisterCreatedObjectUndo(go, "Add Game HUD");
+            added++;
+        }
+        if (Object.FindObjectOfType<ControlsHud>() == null)
+        {
+            var go = new GameObject("Controls HUD");
+            go.AddComponent<ControlsHud>();
+            Undo.RegisterCreatedObjectUndo(go, "Add Controls HUD");
+            added++;
+        }
+        if (Object.FindObjectOfType<WinScreen>() == null)
+        {
+            var go = new GameObject("WinScreen");
+            go.AddComponent<WinScreen>();
+            Undo.RegisterCreatedObjectUndo(go, "Add Win Screen");
+            added++;
+        }
+
+        GridManager anyScene = Object.FindObjectOfType<GridManager>();
+        if (anyScene != null) EditorSceneManager.MarkSceneDirty(anyScene.gameObject.scene);
+        Debug.Log("Path Game: added " + added + " HUD object(s) to the scene. Save the scene with Ctrl+S, then build.");
+    }
+
     [MenuItem("Path Game/Add Resource Colors To Scene")]
     static void AddResourceColors()
     {
@@ -769,7 +802,7 @@ public static class PathGameTools
         if (copyOldMaterials) CopyMaterialsFrom(oldLook, toSave);
 
         // Keep the old tile's scripts (dialogue triggers, colliders...), so swapping the model doesn't wipe them.
-        int carried = CarryScripts(oldLook, toSave);
+        int carried = CarryScripts(existing, toSave) + CarryScripts(oldLook, toSave); // the current prefab first, then the backup
         if (carried > 0) Debug.Log("Path Game: kept " + carried + " script/collider component(s) from the old " + prefabName + ".");
 
         PrefabUtility.SaveAsPrefabAsset(toSave, targetPath);
@@ -848,6 +881,48 @@ public static class PathGameTools
         AssetDatabase.SaveAssets();
         Debug.Log("Path Game: restored " + components + " component(s) on " + tiles + " prefab(s). " +
                   (tiles == 0 ? "Nothing needed restoring, or there are no Tile_X_old backups." : ""));
+    }
+
+    // Select a folder of OLD tile prefabs (ones that still have the dialogue scripts, for example pulled out of git history),
+    // then run this. Every prefab in it is matched BY NAME to the one in Assets/Prefabs/Tiles, and its scripts and
+    // colliders are copied across. Components the new tile already has are skipped, so it is safe to run twice.
+    [MenuItem("Path Game/Copy Scripts From Old Prefab Folder (select the folder)")]
+    static void CopyScriptsFromFolder()
+    {
+        string folder = Selection.activeObject != null ? AssetDatabase.GetAssetPath(Selection.activeObject) : "";
+        if (string.IsNullOrEmpty(folder) || !AssetDatabase.IsValidFolder(folder))
+        {
+            Debug.LogWarning("Path Game: select the folder of old prefabs in the Project window first.");
+            return;
+        }
+
+        int tiles = 0, components = 0;
+        foreach (string guid in AssetDatabase.FindAssets("t:Prefab", new[] { folder }))
+        {
+            string sourcePath = AssetDatabase.GUIDToAssetPath(guid);
+            string name = Path.GetFileNameWithoutExtension(sourcePath);
+            string targetPath = "Assets/Prefabs/Tiles/" + name + ".prefab";
+
+            GameObject source = AssetDatabase.LoadAssetAtPath<GameObject>(sourcePath);
+            if (source == null || AssetDatabase.LoadAssetAtPath<GameObject>(targetPath) == null)
+            {
+                Debug.Log("Path Game: no tile called " + name + " in Assets/Prefabs/Tiles, skipped.");
+                continue;
+            }
+
+            GameObject contents = PrefabUtility.LoadPrefabContents(targetPath);
+            int n = CarryScripts(source, contents);
+            if (n > 0)
+            {
+                PrefabUtility.SaveAsPrefabAsset(contents, targetPath);
+                tiles++;
+                components += n;
+                Debug.Log("Path Game: copied " + n + " component(s) onto " + name + ".");
+            }
+            PrefabUtility.UnloadPrefabContents(contents);
+        }
+        AssetDatabase.SaveAssets();
+        Debug.Log("Path Game: copied " + components + " component(s) onto " + tiles + " tile(s).");
     }
 
     // Puts the materials of the old tile on the new model, so the colours stay as they were.
