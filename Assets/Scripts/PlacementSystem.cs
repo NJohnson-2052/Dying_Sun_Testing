@@ -226,6 +226,18 @@ public class PlacementSystem : MonoBehaviour
             return;
         }
 
+        if (tile.prefab == null)
+        {
+            // The Tile Definition lost its prefab. Say so once, instead of crashing every frame.
+            if (ghost != null) ghost.SetActive(false);
+            if (!warnedMissing.Contains(tile))
+            {
+                warnedMissing.Add(tile);
+                Debug.LogError("The Tile Definition '" + tile.name + "' has no Prefab. Run Path Game > Repair Missing Tile Prefabs, or drag a prefab onto it.", tile);
+            }
+            return;
+        }
+
         if (ghost == null || ghostFor != tile) BuildGhost(tile);
 
         // Show over any free cell: green if the tile can go here, red if it can't.
@@ -244,6 +256,8 @@ public class PlacementSystem : MonoBehaviour
         ghost.transform.position = grid.PositionFor(tile.prefab, cell, rotationSteps + tile.modelRotationOffset) + Vector3.up * ghostLift;
         ghost.transform.rotation = Quaternion.Euler(0f, 90f * (rotationSteps + tile.modelRotationOffset), 0f);
     }
+
+    private readonly System.Collections.Generic.HashSet<TileDefinition> warnedMissing = new System.Collections.Generic.HashSet<TileDefinition>();
 
     void BuildGhost(TileDefinition tile)
     {

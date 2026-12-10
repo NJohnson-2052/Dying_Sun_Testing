@@ -580,6 +580,7 @@ public class GridManager : MonoBehaviour
     public bool TryPlace(Vector2Int c, TileDefinition def, int rotationSteps)
     {
         rotationSteps = ((rotationSteps % 4) + 4) % 4;
+        if (def == null || def.prefab == null) return false; // a tile with no model can't be placed
         if (!CanPlace(c, def, rotationSteps)) return false;
 
         var instance = Instantiate(def.prefab, PositionFor(def.prefab, c, rotationSteps + def.modelRotationOffset),

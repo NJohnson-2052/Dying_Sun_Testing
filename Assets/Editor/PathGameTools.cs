@@ -639,6 +639,7 @@ public static class PathGameTools
         instance.name = "Tile_C";
         instance.transform.SetPositionAndRotation(Vector3.zero, Quaternion.identity);
         CopyMaterialsFrom(plainCurve, instance);
+        CarryScripts(FindPrefab("Tile_C_old"), instance);
 
         PrefabUtility.SaveAsPrefabAsset(instance, targetPath);
         Object.DestroyImmediate(instance);
@@ -646,6 +647,47 @@ public static class PathGameTools
         string linked = LinkToNewPrefab("Tile_C", AssetDatabase.LoadAssetAtPath<GameObject>(targetPath));
         AssetDatabase.SaveAssets();
         Debug.Log("Path Game: built " + targetPath + " from the Bio Cross. " + linked);
+    }
+
+    // Finds every Tile Definition whose Prefab is missing (deleted or never set) and links it to the
+    // prefab with the matching name (Tile_C, Tile_B_S, ...). The plain Cross is rebuilt if it is gone.
+    [MenuItem("Path Game/Repair Missing Tile Prefabs")]
+    static void RepairMissingTilePrefabs()
+    {
+        int fixedCount = 0, stillBroken = 0;
+        foreach (string guid in AssetDatabase.FindAssets("t:TileDefinition"))
+        {
+            string path = AssetDatabase.GUIDToAssetPath(guid);
+            var def = AssetDatabase.LoadAssetAtPath<TileDefinition>(path);
+            if (def == null || def.prefab != null) continue; // fine
+
+            string wanted = null;
+            foreach (var res in Resources)
+            foreach (var shape in Shapes)
+                if (def.resource == res.resource && def.pathType == shape.shape)
+                    wanted = "Tile_" + (res.prefix == "" ? "" : res.prefix + "_") + shape.letter;
+
+            GameObject prefab = wanted != null ? FindPrefab(wanted) : null;
+            if (prefab == null && wanted == "Tile_C")
+            {
+                MakePlainCross();
+                prefab = FindPrefab("Tile_C");
+            }
+
+            if (prefab == null)
+            {
+                stillBroken++;
+                Debug.LogWarning("Path Game: '" + def.name + "' has no Prefab and I couldn't find " + (wanted ?? "a match") + ". Drag a tile prefab onto its Prefab slot.", def);
+                continue;
+            }
+
+            def.prefab = prefab;
+            EditorUtility.SetDirty(def);
+            fixedCount++;
+            Debug.Log("Path Game: '" + def.name + "' now uses " + prefab.name + ".", def);
+        }
+        AssetDatabase.SaveAssets();
+        Debug.Log("Path Game: repaired " + fixedCount + " Tile Definition(s), " + stillBroken + " still need a prefab by hand.");
     }
 
     // Makes the "Resource Colors" object, where the Bio / Scrap / Rations colours are changed.
@@ -726,6 +768,10 @@ public static class PathGameTools
         // Keep the old colours: put the old tile's materials on the new model (before the old prefab is overwritten).
         if (copyOldMaterials) CopyMaterialsFrom(oldLook, toSave);
 
+        // Keep the old tile's scripts (dialogue triggers, colliders...), so swapping the model doesn't wipe them.
+        int carried = CarryScripts(oldLook, toSave);
+        if (carried > 0) Debug.Log("Path Game: kept " + carried + " script/collider component(s) from the old " + prefabName + ".");
+
         PrefabUtility.SaveAsPrefabAsset(toSave, targetPath);
         Object.DestroyImmediate(toSave);
         if (toSave != instance) Object.DestroyImmediate(instance);
@@ -750,6 +796,58 @@ public static class PathGameTools
         Debug.Log("Path Game: " + (existing != null ? "rebuilt " : "created ") + targetPath + " from " + modelPath +
                   (string.IsNullOrEmpty(nodePath) ? "" : " (" + nodePath + ")") + ". " + linked);
         return true;
+    }
+
+    // Copies every script and collider from the old tile's root onto the new one (dialogue triggers and so on).
+    // Components the new tile already has are left alone. Models, renderers and the transform are never copied.
+    static int CarryScripts(GameObject from, GameObject to)
+    {
+        if (from == null || to == null) return 0;
+
+        int count = 0;
+        foreach (Component c in from.GetComponents<Component>())
+        {
+            if (c == null) continue; // a script that is already missing
+            if (c is Transform || c is MeshFilter || c is Renderer) continue;
+            if (to.GetComponent(c.GetType()) != null) continue;
+
+            if (UnityEditorInternal.ComponentUtility.CopyComponent(c) &&
+                UnityEditorInternal.ComponentUtility.PasteComponentAsNew(to))
+                count++;
+        }
+        return count;
+    }
+
+    // Brings the scripts back onto the tiles that were already replaced. Every replaced tile has a backup of the
+    // original called Tile_X_old, so this copies the dialogue triggers (and colliders) from the backup onto the new tile.
+    // Safe to run more than once: components a tile already has are skipped.
+    [MenuItem("Path Game/Restore Scripts On Tiles From Old Backups")]
+    static void RestoreScriptsFromBackups()
+    {
+        int tiles = 0, components = 0;
+        foreach (string guid in AssetDatabase.FindAssets("t:Prefab", new[] { "Assets/Prefabs" }))
+        {
+            string path = AssetDatabase.GUIDToAssetPath(guid);
+            string name = Path.GetFileNameWithoutExtension(path);
+            if (name.EndsWith("_old")) continue;
+
+            GameObject old = FindPrefab(name + "_old");
+            if (old == null) continue;
+
+            GameObject contents = PrefabUtility.LoadPrefabContents(path);
+            int n = CarryScripts(old, contents);
+            if (n > 0)
+            {
+                PrefabUtility.SaveAsPrefabAsset(contents, path);
+                tiles++;
+                components += n;
+                Debug.Log("Path Game: restored " + n + " component(s) on " + name + " from " + name + "_old.");
+            }
+            PrefabUtility.UnloadPrefabContents(contents);
+        }
+        AssetDatabase.SaveAssets();
+        Debug.Log("Path Game: restored " + components + " component(s) on " + tiles + " prefab(s). " +
+                  (tiles == 0 ? "Nothing needed restoring, or there are no Tile_X_old backups." : ""));
     }
 
     // Puts the materials of the old tile on the new model, so the colours stay as they were.
