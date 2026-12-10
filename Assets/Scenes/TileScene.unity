@@ -2643,8 +2643,8 @@ MonoBehaviour:
   goalCount: 3
   minGoalDistance: 12
   buildFromUnvisitedDomes: 0
-  firstGoalMinDistance: 2
-  firstGoalMaxDistance: 4
+  firstGoalMinDistance: 3
+  firstGoalMaxDistance: 5
   minGoalSpacing: 6
   cellarPrefab: {fileID: 0}
   cellarMinDistanceFromStart: 6
@@ -5340,9 +5340,9 @@ MonoBehaviour:
   - characterName: Duskfall
     wave: 2
     baseFrequency: 400
-    blipLength: 0.2
-    pitch: 0.7
-    pitchVariation: 0
+    blipLength: 0.109
+    pitch: 0.82
+    pitchVariation: 0.042
     volume: 1
     customBlips: []
   useRetroBlipsForOthers: 1
