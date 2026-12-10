@@ -10,6 +10,7 @@ using UnityEngine;
 //   Hold Space                                           - snap to the player
 //   Y                                                    - lock the camera to the player (press again to unlock)
 //   Mouse scroll wheel                                   - zoom in and out (in the overview)
+//   V                                                    - switch the overview between the angled view and straight top-down
 // It can't be moved far off the board.
 //
 // Put this on the Main Camera. Path Game > Add Energy And Chase Camera To Scene does that for you.
@@ -71,6 +72,16 @@ public class CameraFollow : MonoBehaviour
     [Tooltip("Start each run with the camera locked onto the player.")]
     [SerializeField] private bool startLocked = false;
 
+    [Header("View (angled / top-down)")]
+    [Tooltip("Press this to swap the overview between the angled view (the camera as you placed it in the scene) and straight top-down. There is also a button on screen.")]
+    [SerializeField] private KeyCode viewToggleKey = KeyCode.V;
+
+    [Tooltip("Start each game in the top-down view.")]
+    [SerializeField] private bool startTopDown = false;
+
+    [Tooltip("How high the top-down camera sits, compared with the angled one. 1 = about the same distance. Smaller = closer.")]
+    [Range(0.4f, 2f)] [SerializeField] private float topDownDistance = 1f;
+
     [Header("Zoom (scroll wheel)")]
     [Tooltip("The scroll wheel zooms the overview camera in and out.")]
     [SerializeField] private bool scrollZoom = true;
@@ -85,6 +96,15 @@ public class CameraFollow : MonoBehaviour
     [Range(0f, 2f)] [SerializeField] private float maxZoomOut = 0.4f;
 
     [SerializeField] private GridManager grid;
+
+    private bool topDown;
+
+    public bool IsTopDown => topDown;
+    public void ToggleView() => topDown = !topDown;
+
+    // The overview camera's resting pose: as placed in the scene, or straight above the board.
+    Vector3 OverviewBase() => topDown ? focusStart + Vector3.up * (focusDistance * topDownDistance) : overviewPosition;
+    Quaternion OverviewRot() => topDown ? Quaternion.Euler(90f, overviewRotation.eulerAngles.y, 0f) : overviewRotation;
 
     private float zoomAmount;       // how far the overview has moved toward (+) or away from (-) the board
     private float focusDistance;    // distance from the starting overview to the point it looks at
@@ -115,6 +135,7 @@ public class CameraFollow : MonoBehaviour
         if (player == null) player = FindObjectOfType<PlayerController>();
         if (grid == null) grid = FindObjectOfType<GridManager>();
         locked = startLocked;
+        topDown = startTopDown;
         CaptureOverview();
     }
 
@@ -271,6 +292,8 @@ public class CameraFollow : MonoBehaviour
             }
         }
 
+        if (Input.GetKeyDown(viewToggleKey)) ToggleView();
+
         UpdateMode(dt);
         UpdatePan(dt);
         UpdateZoom();
@@ -291,8 +314,8 @@ public class CameraFollow : MonoBehaviour
                 break;
             }
             case Mode.Overview:
-                targetPosition = overviewPosition + panOffset + overviewRotation * Vector3.forward * zoomAmount;
-                targetRotation = overviewRotation;
+                targetPosition = OverviewBase() + panOffset + OverviewRot() * Vector3.forward * zoomAmount;
+                targetRotation = OverviewRot();
                 break;
             default: // Hold
                 targetPosition = basePosition;

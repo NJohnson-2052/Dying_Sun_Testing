@@ -127,7 +127,7 @@ public class GoalTracker : MonoBehaviour
 
         DrawScoutArea();
         if (showWorldLabels) DrawWorldLabels();
-        if (showHud) DrawHud();
+        if (showHud && !GameHud.Active) DrawHud(); // GameHud draws the new version
         DrawBanner();
         GUI.color = Color.white;
     }

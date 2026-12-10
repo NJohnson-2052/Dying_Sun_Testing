@@ -80,6 +80,75 @@ public class PlayerController : MonoBehaviour
     public bool CellarFound => cellarVisited;
     public bool HasVisited(Vector2Int cell) => visitedGoals.Contains(cell) || (cellarVisited && grid.IsCellar(cell));
 
+    // ---------- Testing shortcut ----------
+    [Header("Testing")]
+    [Tooltip("Press this key in Play mode to skip straight to 'Cellar visited' (all domes done, Cellar found). Meteors start, and you only have to return to the ship.")]
+    public KeyCode skipToPostCellarKey = KeyCode.F9;
+    [Tooltip("Press this key in Play mode to skip to 'all domes visited, Cellar has appeared' (the Cellar is not visited yet).")]
+    public KeyCode skipToAllDomesKey = KeyCode.F8;
+    [Tooltip("Off: the all-domes skip does NOT make the Cellar appear (it only appears next time a dome is visited, so use this to test things before the Cellar). On: the Cellar appears too.")]
+    public bool allDomesSkipSpawnsCellar = false;
+    [Tooltip("Turn off to disable the testing keys in a real build.")]
+    public bool enableTestingKey = true;
+
+    void Update()
+    {
+        if (!enableTestingKey) return;
+        if (Input.GetKeyDown(skipToPostCellarKey)) SkipToPostCellar();
+        if (Input.GetKeyDown(skipToAllDomesKey)) SkipToAllDomes();
+    }
+
+    // Marks every dome as visited. The Cellar is left out unless allDomesSkipSpawnsCellar is on.
+    [ContextMenu("Skip To All Domes Visited (testing)")]
+    public void SkipToAllDomes()
+    {
+        if (GameOver || HasWon || cellarVisited || IsMoving) return;
+
+        grid.RevealAllDomes();
+        foreach (Vector2Int dome in grid.Goals)
+        {
+            if (visitedGoals.Add(dome))
+            {
+                grid.MarkGoalVisited(dome);
+                GoalVisited?.Invoke(dome);
+            }
+        }
+
+        if (allDomesSkipSpawnsCellar && !grid.HasCellar && grid.SpawnCellar(CurrentCell)) AllDomesVisited?.Invoke();
+        ResourcesChanged?.Invoke();
+        Debug.Log("Testing: all domes visited" + (grid.HasCellar ? ", the Cellar has appeared." : ", no Cellar."));
+    }
+
+    // Marks every dome as visited, makes the Cellar appear and marks it visited too.
+    // You stay where you are. The run is now in its last stage: walk back to the ship to win.
+    [ContextMenu("Skip To Post-Cellar (testing)")]
+    public void SkipToPostCellar()
+    {
+        if (GameOver || HasWon || cellarVisited || IsMoving) return;
+
+        grid.RevealAllDomes();
+        foreach (Vector2Int dome in grid.Goals)
+        {
+            if (visitedGoals.Add(dome))
+            {
+                grid.MarkGoalVisited(dome);
+                GoalVisited?.Invoke(dome);
+            }
+        }
+
+        if (!grid.HasCellar && grid.SpawnCellar(CurrentCell)) AllDomesVisited?.Invoke();
+
+        if (grid.HasCellar)
+        {
+            cellarVisited = true;
+            grid.MarkGoalVisited(grid.CellarCell);
+            CellarVisited?.Invoke(grid.CellarCell);
+        }
+
+        ResourcesChanged?.Invoke();
+        Debug.Log("Testing: skipped to post-Cellar. Return to the ship to win.");
+    }
+
     // Used by the disaster system to count turns.
     // Fired after each tile the player steps onto (not the goal tile, which ends the game).
     public event Action StepTaken;

@@ -19,6 +19,14 @@ using UnityEngine;
 //   2. Any disaster assets inside a folder called Resources/Disasters (for example Assets/Resources/Disasters).
 //   3. The built-in Blizzard and Meteor.
 // (Path Game > Add Disaster System To Scene still works if you want the object in the scene to edit.)
+// One line of the disaster countdown, handed to the on-screen HUD.
+public struct DisasterCountdown
+{
+    public string name;
+    public int turnsLeft;   // turns until it strikes
+    public int total;       // how long this wait was in total (for a progress bar)
+}
+
 public class DisasterManager : MonoBehaviour
 {
     [SerializeField] private PlayerController player;
@@ -77,6 +85,7 @@ public class DisasterManager : MonoBehaviour
 
     // The random pool: when the next pool disaster strikes, and which one it will be.
     private int nextPoolTurn;
+    private int poolScheduledAt;
     private DisasterDefinition nextPool;
 
     private bool hadResources; // you can only "run out" after having had some
@@ -123,6 +132,10 @@ public class DisasterManager : MonoBehaviour
         meteor.weight = 2f;
         meteor.minLoss = 2;
         meteor.maxLoss = 3;
+        meteor.tilesDestroyedMin = 2;
+        meteor.tilesDestroyedMax = 4;
+        meteor.tilesTurnedMin = 1;
+        meteor.tilesTurnedMax = 3;
         meteor.visuals = new DisasterVisuals
         {
             tint = new Color(1f, 0.4f, 0.1f, 0.28f),
@@ -278,6 +291,7 @@ public class DisasterManager : MonoBehaviour
         int low = Mathf.Max(1, Mathf.Min(poolGapMin, poolGapMax));
         int high = Mathf.Max(low, Mathf.Max(poolGapMin, poolGapMax));
 
+        poolScheduledAt = Turn;
         nextPoolTurn = Turn + UnityEngine.Random.Range(low, high + 1);
         nextPool = PickFromPool();
     }
@@ -285,7 +299,7 @@ public class DisasterManager : MonoBehaviour
     // ---------- Striking ----------
 
     // True while the player is standing somewhere disasters can't hurt them.
-    bool IsPlayerSafe()
+    public bool IsPlayerSafe()
     {
         if (player == null || grid == null) return false;
         Vector2Int cell = player.CurrentCell;
@@ -299,8 +313,11 @@ public class DisasterManager : MonoBehaviour
         // Sheltered: the storm still shows, but nothing is taken.
         if (IsPlayerSafe())
         {
-            active.Add(new ActiveEffect { disaster = disaster, summary = "You were safe inside the dome", startTime = Time.unscaledTime });
-            Debug.Log("Disaster: " + disaster.displayName + " struck on turn " + Turn + " but the player was sheltered.");
+            // The player is protected, but a disaster can still hit the map (see TriggerSheltered).
+            string mapHit = disaster.TriggerSheltered(new DisasterContext { player = player, grid = grid, turn = Turn, turnsActive = TurnsActive(disaster) });
+            active.Add(new ActiveEffect { disaster = disaster, summary = mapHit ?? "You were safe inside the dome", startTime = Time.unscaledTime });
+            if (mapHit != null && disaster.visuals.cameraShake > 0f) CameraThump.Thump(disaster.visuals.cameraShake, 0.8f);
+            Debug.Log("Disaster: " + disaster.displayName + " struck on turn " + Turn + " but the player was sheltered. " + mapHit);
             return;
         }
 
@@ -345,6 +362,39 @@ public class DisasterManager : MonoBehaviour
         ScheduleNextPool();
     }
 
+    // The disasters that are coming, for the HUD: the next random one, then any on their own schedule.
+    public void GetCountdowns(List<DisasterCountdown> output)
+    {
+        output.Clear();
+        int shown = 0;
+
+        if (IsPoolEligible(nextPool))
+        {
+            output.Add(new DisasterCountdown
+            {
+                name = showNextDisaster ? nextPool.displayName : "A disaster",
+                turnsLeft = Mathf.Max(1, nextPoolTurn - Turn),
+                total = Mathf.Max(1, nextPoolTurn - poolScheduledAt)
+            });
+            shown++;
+        }
+
+        foreach (DisasterDefinition disaster in disasters)
+        {
+            if (shown >= 3) break;
+            if (disaster == null || disaster.timing != DisasterTiming.OwnSchedule || !IsActive(disaster)) continue;
+
+            int left = disaster.TurnsUntilNext(TurnsActive(disaster));
+            output.Add(new DisasterCountdown
+            {
+                name = disaster.displayName,
+                turnsLeft = left,
+                total = Mathf.Max(left, Mathf.Max(1, disaster.repeatEvery))
+            });
+            shown++;
+        }
+    }
+
     // ---------- Drawing (quick on-screen GUI, no Canvas needed) ----------
 
     void OnGUI()
@@ -352,7 +402,7 @@ public class DisasterManager : MonoBehaviour
         GUI.depth = -100; // draw on top of the cards and everything else
 
         DrawEffects();
-        if (showHud && player != null && !player.HasWon && !player.GameOver) DrawHud();
+        if (showHud && !GameHud.Active && player != null && !player.HasWon && !player.GameOver) DrawHud(); // GameHud draws the new version
 
         GUI.color = Color.white;
     }

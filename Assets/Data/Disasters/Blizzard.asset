@@ -35,3 +35,9 @@ MonoBehaviour:
   minGrowthPerTurn: 0.04
   maxGrowthPerTurn: 0.1
   lossCap: 6
+  tilesDestroyedMin: 0
+  tilesDestroyedMax: 0
+  tilesTurnedMin: 0
+  tilesTurnedMax: 0
+  damageMapWhenSheltered: 1
+  secondsBetweenImpacts: 0.3

@@ -97,6 +97,10 @@ public abstract class DisasterDefinition : ScriptableObject
     // Do the damage. Return a short sentence for the banner, for example "-2 Scrap, -1 Bio".
     public abstract string Trigger(DisasterContext context);
 
+    // Called instead of Trigger when the player is sheltered (in a dome). Return null to do nothing at all,
+    // or a sentence if the disaster still hurts something else (like the map). By default nothing happens.
+    public virtual string TriggerSheltered(DisasterContext context) { return null; }
+
     // Own Schedule: does it strike at the end of this turn? turnsActive = turns since it became possible.
     public bool StrikesOnTurn(int turnsActive)
     {

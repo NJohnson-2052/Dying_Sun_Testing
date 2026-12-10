@@ -139,7 +139,7 @@ public class PlacementSystem : MonoBehaviour
         Vector2Int cell = grid.WorldToCell(mouseWorld);
         // Clicks on the cards or on the crafting panel must not also hit the board underneath.
         CraftingManager crafting = CraftingManager.Instance;
-        bool overCards = IsMouseOverRiver() || (crafting != null && crafting.IsMouseOverPanel());
+        bool overCards = IsMouseOverRiver() || (crafting != null && crafting.IsMouseOverPanel()) || ControlsHud.IsMouseOver();
         bool craftingTarget = crafting != null && crafting.IsTargeting;
         bool gameWon = player != null && (player.HasWon || player.GameOver); // the run is over, win or lose
         bool inBounds = grid.IsInBounds(cell) && !overCards && !gameWon && !IsBusy;
@@ -649,7 +649,7 @@ public class PlacementSystem : MonoBehaviour
         }
 
         string message = null;
-        if (player != null && player.HasWon) message = "Run complete! You made it back to the ship.";
+        if (player != null && player.HasWon) message = WinScreen.Active ? null : "Run complete! You made it back to the ship.";
         else if (deck.NoMovesLeft) message = freeTileRemoval
             ? "No legal placements left. Right-click a tile to remove it, or Restart."
             : "No legal placements left. Craft Demolish Tile to remove one, or Restart.";
@@ -691,7 +691,7 @@ public class PlacementSystem : MonoBehaviour
         GUI.color = Color.white;
     }
 
-    void RestartGame()
+    public void RestartGame()
     {
         if (player != null) player.ResetPlayer();
         grid.ResetBoard();
@@ -718,13 +718,7 @@ public class PlacementSystem : MonoBehaviour
 
     static Color ResourceColor(ResourceType r)
     {
-        switch (r)
-        {
-            case ResourceType.Bio:     return new Color(0.3f, 0.8f, 0.4f);
-            case ResourceType.Scrap:   return new Color(0.85f, 0.6f, 0.25f);
-            case ResourceType.Rations: return new Color(0.9f, 0.35f, 0.35f);
-            default: return new Color(0.8f, 0.8f, 0.8f);
-        }
+        return ResourceColors.Get().ColorFor(r); // the same colours as the tiles (edit them on the Resource Colors object)
     }
 
     static void FillRect(Rect r, Color c)

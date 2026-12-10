@@ -32,6 +32,9 @@ public class GridManager : MonoBehaviour
     [Tooltip("Optional. Leave empty to get a simple gold disc until you have a real model. Used for every dome.")]
     public GameObject goalPrefab;
 
+    [Tooltip("Optional: the tile model that sits UNDER every dome (the second blank tile from your tile FBX). Leave empty to keep the normal Blank Prefab under the dome.")]
+    public GameObject domeBasePrefab;
+
     [Tooltip("On: every dome except the first stays hidden (just a blank tile) until the player gets close.")]
     public bool hideFarDomes = true;
 
@@ -142,6 +145,13 @@ public class GridManager : MonoBehaviour
         }
     }
 
+    // Testing helper: shows every hidden dome at once.
+    public void RevealAllDomes()
+    {
+        foreach (Vector2Int g in goals)
+            if (!revealedGoals.Contains(g)) RevealDome(g);
+    }
+
     void RevealDome(Vector2Int g)
     {
         revealedGoals.Add(g);
@@ -151,7 +161,26 @@ public class GridManager : MonoBehaviour
             marker.SetActive(true);
             StartCoroutine(PopIn(marker));
         }
-        SetBlankActive(g, false);
+        SetDomeCellVisuals(g, true);
+    }
+
+    // What sits under a dome. With a Dome Base Prefab: that tile replaces the blank once the dome is visible.
+    // Without one: the normal blank tile simply stays under the dome.
+    void SetDomeCellVisuals(Vector2Int g, bool revealed)
+    {
+        if (domeBasePrefab == null)
+        {
+            SetBlankActive(g, true);
+            return;
+        }
+
+        SetBlankActive(g, !revealed);
+        if (revealed && !domeBases.ContainsKey(g))
+        {
+            GameObject baseTile = Instantiate(domeBasePrefab, PositionFor(domeBasePrefab, g, 0), Quaternion.identity, transform);
+            domeBases[g] = baseTile;
+            goalMarkers.Add(baseTile); // cleaned up with the other markers on restart
+        }
     }
 
     // A quick grow-in so a dome doesn't just blink into existence.
@@ -178,6 +207,7 @@ public class GridManager : MonoBehaviour
     private PlacedTile[,] cells;
     private readonly Dictionary<TileDefinition, int> placedCounts = new Dictionary<TileDefinition, int>();
     private readonly List<GameObject> goalMarkers = new List<GameObject>();
+    private readonly Dictionary<Vector2Int, GameObject> domeBases = new Dictionary<Vector2Int, GameObject>();
     private GameObject[,] blanks;
 
     // Each prefab is measured once: from its pivot to the center of its BASE (x, z) and to its bottom (y).
@@ -340,6 +370,7 @@ public class GridManager : MonoBehaviour
         }
 
         domeMarkers.Clear();
+        domeBases.Clear();
         revealedGoals.Clear();
         for (int i = 0; i < goals.Count; i++)
         {
@@ -351,12 +382,12 @@ public class GridManager : MonoBehaviour
             if (hideFarDomes && i > 0)
             {
                 domeMarkers[g].SetActive(false);
-                SetBlankActive(g, true);
+                SetDomeCellVisuals(g, false);
             }
             else
             {
                 revealedGoals.Add(g);
-                SetBlankActive(g, false); // the dome replaces the blank underneath
+                SetDomeCellVisuals(g, true);
             }
         }
     }
@@ -561,6 +592,7 @@ public class GridManager : MonoBehaviour
             openings = PathUtil.Rotate(PathUtil.BaseOpenings(def.pathType), rotationSteps),
             instance = instance
         };
+        ResourceColors.Get().Apply(instance, def.resource); // Bio green, Scrap orange, Rations red (editable)
         placedCounts[def] = PlacedCount(def) + 1;
         // Drop the tile in from above. The blank underneath hides at the first impact.
         if (dropHeight > 0f)
@@ -576,6 +608,51 @@ public class GridManager : MonoBehaviour
             GameSfx.Play(GameSfx.Sound.TileLand);
         }
         return true;
+    }
+
+    // ---------- Tile damage (used by the Meteor disaster) ----------
+
+    // Every cell that has a placed tile.
+    public List<Vector2Int> PlacedCells()
+    {
+        var list = new List<Vector2Int>();
+        for (int x = 0; x < width; x++)
+        for (int y = 0; y < height; y++)
+            if (cells[x, y] != null) list.Add(new Vector2Int(x, y));
+        return list;
+    }
+
+    // Takes the tile out of the game rules right now, but hands back its model so it can be animated and destroyed.
+    public GameObject DetachTile(Vector2Int c)
+    {
+        if (!IsOccupied(c)) return null;
+        PlacedTile tile = cells[c.x, c.y];
+        placedCounts[tile.definition] = PlacedCount(tile.definition) - 1;
+        cells[c.x, c.y] = null;
+        return tile.instance;
+    }
+
+    public void ShowBlank(Vector2Int c)
+    {
+        if (!IsOccupied(c)) SetBlankActive(c, true);
+    }
+
+    // Turns a placed tile by this many quarter-turns: the rules change at once (its openings move),
+    // and the pose the model should end up in is handed back so it can be animated.
+    public GameObject RotateTile(Vector2Int c, int quarterTurns, out Vector3 newPosition, out Quaternion newRotation)
+    {
+        newPosition = Vector3.zero;
+        newRotation = Quaternion.identity;
+        if (!IsOccupied(c)) return null;
+
+        PlacedTile tile = cells[c.x, c.y];
+        tile.rotationSteps = ((tile.rotationSteps + quarterTurns) % 4 + 4) % 4;
+        tile.openings = PathUtil.Rotate(PathUtil.BaseOpenings(tile.definition.pathType), tile.rotationSteps);
+
+        int visualSteps = tile.rotationSteps + tile.definition.modelRotationOffset;
+        newPosition = PositionFor(tile.definition.prefab, c, visualSteps);
+        newRotation = Quaternion.Euler(0f, 90f * visualSteps, 0f);
+        return tile.instance;
     }
 
     public bool Remove(Vector2Int c)

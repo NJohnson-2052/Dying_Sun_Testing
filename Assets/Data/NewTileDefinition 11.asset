@@ -15,6 +15,8 @@ MonoBehaviour:
   displayName: Tile Curve
   pathType: 1
   resource: 0
+  gainMin: 1
+  gainMax: 1
   prefab: {fileID: 9143787257964769047, guid: e5f911d0e0b1db44bb2109f17f015f24, type: 3}
   modelRotationOffset: 2
   maxCount: 0

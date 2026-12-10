@@ -15,5 +15,8 @@ MonoBehaviour:
   displayName: Tile straight
   pathType: 0
   resource: 0
+  gainMin: 1
+  gainMax: 1
   prefab: {fileID: 2321042446781512029, guid: 371ecb0e77626b74fae7f79f3a9dfef5, type: 3}
+  modelRotationOffset: 0
   maxCount: 0

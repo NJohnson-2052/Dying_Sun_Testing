@@ -387,6 +387,10 @@ public static class PathGameTools
             meteor.weight = 2f; // twice as likely as the Blizzard to be the next pick
             meteor.minLoss = 2;
             meteor.maxLoss = 3;
+            meteor.tilesDestroyedMin = 2;
+            meteor.tilesDestroyedMax = 4;
+            meteor.tilesTurnedMin = 1;
+            meteor.tilesTurnedMax = 3;
             meteor.visuals = new DisasterVisuals
             {
                 tint = new Color(1f, 0.4f, 0.1f, 0.28f),
@@ -583,15 +587,526 @@ public static class PathGameTools
         if (!AssetDatabase.IsValidFolder(parent + "/" + name)) AssetDatabase.CreateFolder(parent, name);
     }
 
+    // Pink materials = the material's shader doesn't work in this render pipeline.
+    // Select the pink materials (in the Project window), then run this to switch them all to the built-in Standard shader.
+    // Their colour and any texture are kept.
+    [MenuItem("Path Game/Fix Pink Materials (set selected to Standard)")]
+    static void FixPinkMaterials()
+    {
+        Shader standard = Shader.Find("Standard");
+        if (standard == null) { Debug.LogWarning("Path Game: couldn't find the Standard shader."); return; }
+
+        int fixedCount = 0;
+        foreach (Object obj in Selection.GetFiltered(typeof(Material), SelectionMode.Assets))
+        {
+            var mat = (Material)obj;
+            Color keep = mat.HasProperty("_Color") ? mat.color : Color.white;
+            Undo.RecordObject(mat, "Fix material shader");
+            mat.shader = standard;
+            if (mat.HasProperty("_Color")) mat.color = keep;
+            EditorUtility.SetDirty(mat);
+            fixedCount++;
+        }
+        AssetDatabase.SaveAssets();
+        Debug.Log("Path Game: " + fixedCount + " material(s) set to the Standard shader. " +
+                  (fixedCount == 0 ? "Select the materials in the Project window first." : ""));
+    }
+
+    // The tile FBX has no plain Cross, so that tile still used its old (now broken, pink) prefab.
+    // This builds it from the Bio Cross model, with the materials of the plain Curve tile.
+    // Run Match Models To Tiles first, so Tile_B_C and Tile_V already use the new models.
+    [MenuItem("Path Game/Make Plain Cross From Bio Cross")]
+    static void MakePlainCross()
+    {
+        GameObject bioCross = FindPrefab("Tile_B_C");
+        GameObject plainCurve = FindPrefab("Tile_V");
+        if (bioCross == null || plainCurve == null)
+        {
+            Debug.LogWarning("Path Game: needs the Tile_B_C (Bio Cross) and Tile_V (plain Curve) prefabs. Run Match Models To Tiles first.");
+            return;
+        }
+
+        EnsureFolder("Assets", "Prefabs");
+        EnsureFolder("Assets/Prefabs", "Tiles");
+
+        GameObject existing = FindPrefab("Tile_C");
+        string targetPath = existing != null ? AssetDatabase.GetAssetPath(existing) : "Assets/Prefabs/Tiles/Tile_C.prefab";
+        if (existing != null && FindPrefab("Tile_C_old") == null)
+            AssetDatabase.CopyAsset(targetPath, "Assets/Prefabs/Tiles/Tile_C_old.prefab"); // backup
+
+        var instance = (GameObject)PrefabUtility.InstantiatePrefab(bioCross);
+        PrefabUtility.UnpackPrefabInstance(instance, PrefabUnpackMode.Completely, InteractionMode.AutomatedAction);
+        instance.name = "Tile_C";
+        instance.transform.SetPositionAndRotation(Vector3.zero, Quaternion.identity);
+        CopyMaterialsFrom(plainCurve, instance);
+
+        PrefabUtility.SaveAsPrefabAsset(instance, targetPath);
+        Object.DestroyImmediate(instance);
+
+        string linked = LinkToNewPrefab("Tile_C", AssetDatabase.LoadAssetAtPath<GameObject>(targetPath));
+        AssetDatabase.SaveAssets();
+        Debug.Log("Path Game: built " + targetPath + " from the Bio Cross. " + linked);
+    }
+
+    // Makes the "Resource Colors" object, where the Bio / Scrap / Rations colours are changed.
+    [MenuItem("Path Game/Add Resource Colors To Scene")]
+    static void AddResourceColors()
+    {
+        ResourceColors colors = Object.FindObjectOfType<ResourceColors>();
+        if (colors == null)
+        {
+            var go = new GameObject("Resource Colors");
+            Undo.RegisterCreatedObjectUndo(go, "Add resource colors");
+            colors = go.AddComponent<ResourceColors>();
+            EditorSceneManager.MarkSceneDirty(go.scene);
+        }
+        Selection.activeObject = colors.gameObject;
+        Debug.Log("Path Game: click the colour boxes on the Resource Colors object to change Bio / Scrap / Rations.");
+    }
+
+    // The names of the 12 tile prefabs the game expects (Tile_S, Tile_B_V, ...). Tile_Blank is separate.
+    public static List<string> AllTilePrefabNames()
+    {
+        var names = new List<string>();
+        foreach (var res in Resources)
+        foreach (var shape in Shapes)
+            names.Add("Tile_" + (res.prefix == "" ? "" : res.prefix + "_") + shape.letter);
+        return names;
+    }
+
+    // Rebuilds the prefab called `prefabName` from an FBX. The prefab file stays, so everything that
+    // points at it keeps working. The old prefab is copied to <name>_old.prefab first. No prefab of that name yet = a new one.
+    // nodePath: when ONE FBX holds many tiles, this is the path of the tile inside it (null = use the whole FBX).
+    public static bool ReplaceOne(Object model, string prefabName, string nodePath = null, bool copyOldMaterials = false)
+    {
+        string modelPath = AssetDatabase.GetAssetPath(model);
+        if (string.IsNullOrEmpty(modelPath) || modelPath.EndsWith(".prefab")) return false; // only models, never an existing prefab
+
+        EnsureFolder("Assets", "Prefabs");
+        EnsureFolder("Assets/Prefabs", "Tiles");
+
+        GameObject existing = FindPrefab(prefabName);
+        string targetPath = existing != null ? AssetDatabase.GetAssetPath(existing) : "Assets/Prefabs/Tiles/" + prefabName + ".prefab";
+
+        var instance = (GameObject)PrefabUtility.InstantiatePrefab(model);
+        GameObject toSave;
+
+        if (string.IsNullOrEmpty(nodePath))
+        {
+            toSave = instance;
+            toSave.transform.SetPositionAndRotation(Vector3.zero, Quaternion.identity);
+            toSave.transform.localScale = Vector3.one;
+        }
+        else
+        {
+            Transform node = instance.transform.Find(nodePath);
+            if (node == null)
+            {
+                Debug.LogWarning("Path Game: couldn't find '" + nodePath + "' inside " + modelPath);
+                Object.DestroyImmediate(instance);
+                return false;
+            }
+
+            // A fresh root with just this one tile copied into it, sitting at the root's origin.
+            toSave = new GameObject(prefabName);
+            GameObject clone = Object.Instantiate(node.gameObject, toSave.transform);
+            clone.name = node.name;
+            clone.transform.localPosition = Vector3.zero;
+        }
+
+        // The very first backup is the original tile, so it is never overwritten by a later run.
+        GameObject oldLook = FindPrefab(prefabName + "_old");
+        if (oldLook == null)
+        {
+            oldLook = existing;
+            if (existing != null)
+                AssetDatabase.CopyAsset(targetPath, "Assets/Prefabs/Tiles/" + prefabName + "_old.prefab"); // backup
+        }
+
+        // Keep the old colours: put the old tile's materials on the new model (before the old prefab is overwritten).
+        if (copyOldMaterials) CopyMaterialsFrom(oldLook, toSave);
+
+        PrefabUtility.SaveAsPrefabAsset(toSave, targetPath);
+        Object.DestroyImmediate(toSave);
+        if (toSave != instance) Object.DestroyImmediate(instance);
+
+        // Point everything that uses this tile at the new prefab, so the swap never depends on the old prefab's name or place.
+        GameObject saved = AssetDatabase.LoadAssetAtPath<GameObject>(targetPath);
+        string linked = LinkToNewPrefab(prefabName, saved);
+
+        // The dome model becomes the Grid's Goal Prefab.
+        if (prefabName == "Tile_Dome")
+        {
+            GridManager grid = Object.FindObjectOfType<GridManager>();
+            if (grid != null)
+            {
+                var so = new SerializedObject(grid);
+                so.FindProperty("goalPrefab").objectReferenceValue = AssetDatabase.LoadAssetAtPath<GameObject>(targetPath);
+                so.ApplyModifiedProperties();
+                EditorSceneManager.MarkSceneDirty(grid.gameObject.scene);
+            }
+        }
+
+        Debug.Log("Path Game: " + (existing != null ? "rebuilt " : "created ") + targetPath + " from " + modelPath +
+                  (string.IsNullOrEmpty(nodePath) ? "" : " (" + nodePath + ")") + ". " + linked);
+        return true;
+    }
+
+    // Puts the materials of the old tile on the new model, so the colours stay as they were.
+    static void CopyMaterialsFrom(GameObject oldPrefab, GameObject target)
+    {
+        if (oldPrefab == null || target == null) return;
+
+        Renderer[] olds = oldPrefab.GetComponentsInChildren<Renderer>(true);
+        Renderer[] news = target.GetComponentsInChildren<Renderer>(true);
+        if (olds.Length == 0 || news.Length == 0) return;
+
+        for (int i = 0; i < news.Length; i++)
+        {
+            Material[] oldMats = olds[Mathf.Min(i, olds.Length - 1)].sharedMaterials;
+            if (oldMats.Length == 0) continue;
+
+            var mats = new Material[news[i].sharedMaterials.Length];
+            for (int j = 0; j < mats.Length; j++) mats[j] = oldMats[Mathf.Min(j, oldMats.Length - 1)];
+            news[i].sharedMaterials = mats;
+        }
+    }
+
+    // Sets the Prefab field on the matching Tile Definition(s) (or the Grid's Blank Prefab) to the new prefab.
+    static string LinkToNewPrefab(string prefabName, GameObject prefab)
+    {
+        if (prefab == null) return "";
+
+        if (prefabName == "Tile_DomeBase")
+        {
+            GridManager grid = Object.FindObjectOfType<GridManager>();
+            if (grid == null) return "No Grid in the open scene, so the Dome Base Prefab was not assigned.";
+
+            var so = new SerializedObject(grid);
+            so.FindProperty("domeBasePrefab").objectReferenceValue = prefab;
+            so.ApplyModifiedProperties();
+            EditorSceneManager.MarkSceneDirty(grid.gameObject.scene);
+            return "Assigned as the Grid's Dome Base Prefab (the tile under each dome).";
+        }
+
+        if (prefabName == "Tile_Blank")
+        {
+            GridManager grid = Object.FindObjectOfType<GridManager>();
+            if (grid == null) return "No Grid in the open scene, so the Blank Prefab was not assigned.";
+
+            var so = new SerializedObject(grid);
+            so.FindProperty("blankPrefab").objectReferenceValue = prefab;
+            so.ApplyModifiedProperties();
+            EditorSceneManager.MarkSceneDirty(grid.gameObject.scene);
+            return "Assigned as the Grid's Blank Prefab.";
+        }
+
+        foreach (var res in Resources)
+        foreach (var shape in Shapes)
+        {
+            string name = "Tile_" + (res.prefix == "" ? "" : res.prefix + "_") + shape.letter;
+            if (name != prefabName) continue;
+
+            int count = 0;
+            foreach (string guid in AssetDatabase.FindAssets("t:TileDefinition"))
+            {
+                var def = AssetDatabase.LoadAssetAtPath<TileDefinition>(AssetDatabase.GUIDToAssetPath(guid));
+                if (def == null || def.resource != res.resource || def.pathType != shape.shape) continue;
+
+                def.prefab = prefab;
+                EditorUtility.SetDirty(def);
+                count++;
+            }
+            return count > 0 ? "Assigned to " + count + " Tile Definition(s)." : "WARNING: no Tile Definition found for " + res.name + " " + shape.name + " (run Path Game > Create 12 Tile Definitions).";
+        }
+        return "";
+    }
+
+    // Quick version for when the FBX files are already named like the prefabs (Tile_B_V, Tile_Blank...).
+    // If they are not, use Path Game > Match Models To Tiles instead.
+    [MenuItem("Path Game/Replace Tile Prefabs From Selected Models")]
+    static void ReplaceTilePrefabs()
+    {
+        Object[] picked = Selection.GetFiltered(typeof(GameObject), SelectionMode.Assets);
+        if (picked.Length == 0)
+        {
+            Debug.LogWarning("Path Game: select the new FBX files in the Project window first (all the tiles at once is fine).");
+            return;
+        }
+
+        int done = 0;
+        foreach (Object obj in picked)
+            if (ReplaceOne(obj, Path.GetFileNameWithoutExtension(AssetDatabase.GetAssetPath(obj)))) done++;
+
+        AssetDatabase.SaveAssets();
+        AssetDatabase.Refresh();
+        Debug.Log("Path Game: " + done + " prefab(s) rebuilt or created. Next: run Path Game > Check Tile Prefabs to compare sizes.");
+    }
+
+    [MenuItem("Path Game/Match Models To Tiles...")]
+    static void OpenModelMatcher()
+    {
+        TileModelMatcherWindow.Open();
+    }
+
     static GameObject FindPrefab(string name)
     {
         foreach (string guid in AssetDatabase.FindAssets(name + " t:Prefab"))
         {
             string path = AssetDatabase.GUIDToAssetPath(guid);
+            if (!path.EndsWith(".prefab")) continue; // skip FBX model files that share the name
             if (Path.GetFileNameWithoutExtension(path) == name)
                 return AssetDatabase.LoadAssetAtPath<GameObject>(path);
         }
         return null;
+    }
+}
+
+// A small window: pick which tile each imported model should become, so the FBX files never need renaming.
+// It also handles ONE FBX that holds many tiles: every tile inside it gets its own row.
+public class TileModelMatcherWindow : EditorWindow
+{
+    class Row
+    {
+        public GameObject model;   // the FBX asset
+        public string nodePath;    // the tile inside it (null = the whole FBX is one tile)
+        public string label;
+        public int slot;           // 0 = skip
+    }
+
+    private readonly List<Row> rows = new List<Row>();
+    private string[] slotNames;   // 0 = (skip), 1 = Tile_Blank, then the 12 tiles, then Tile_Dome
+    private Vector2 scroll;
+    private bool keepOldLook = true;
+    private string status = "";
+
+    public static void Open()
+    {
+        var window = GetWindow<TileModelMatcherWindow>("Match Models");
+        window.minSize = new Vector2(470f, 320f);
+        window.BuildSlots();
+        window.LoadSelection();
+        window.Show();
+    }
+
+    void OnEnable()
+    {
+        BuildSlots();
+    }
+
+    void BuildSlots()
+    {
+        var list = new List<string> { "(skip)", "Tile_Blank" };
+        list.AddRange(PathGameTools.AllTilePrefabNames());
+        list.Add("Tile_Dome");
+        list.Add("Tile_DomeBase");
+        slotNames = list.ToArray();
+    }
+
+    void LoadSelection()
+    {
+        if (slotNames == null) BuildSlots();
+        rows.Clear();
+        var taken = new HashSet<int>();
+
+        // Collect the model files: the FBX itself, something inside it (a mesh or material), or a whole folder.
+        var problems = new List<string>();
+        var modelPaths = new List<string>();
+        foreach (Object picked in Selection.objects)
+        {
+            if (picked == null) continue;
+            string p = AssetDatabase.GetAssetPath(picked);
+            if (string.IsNullOrEmpty(p)) continue;
+
+            if (AssetDatabase.IsValidFolder(p))
+            {
+                foreach (string guid in AssetDatabase.FindAssets("t:Model", new[] { p }))
+                    AddModelPath(modelPaths, AssetDatabase.GUIDToAssetPath(guid));
+            }
+            else AddModelPath(modelPaths, p);
+        }
+
+        foreach (string path in modelPaths)
+        {
+            GameObject obj = AssetDatabase.LoadAssetAtPath<GameObject>(path);
+            if (obj == null) continue;
+
+            // Look inside the FBX: if it holds several separate meshes, each one is its own tile.
+            GameObject inst = null;
+            try
+            {
+                inst = PrefabUtility.InstantiatePrefab(obj) as GameObject;
+                if (inst == null)
+                {
+                    problems.Add(obj.name + ": Unity could not open this file as a model.");
+                    continue;
+                }
+
+                var nodes = new List<Transform>();
+                foreach (MeshFilter mf in inst.GetComponentsInChildren<MeshFilter>(true))
+                    if (mf != null && mf.transform != inst.transform) nodes.Add(mf.transform);
+
+                if (nodes.Count <= 1)
+                {
+                    AddRow(new Row { model = obj, nodePath = null, label = obj.name }, new[] { obj.name }, taken);
+                }
+                else
+                {
+                    foreach (Transform node in nodes)
+                    {
+                        var mf = node.GetComponent<MeshFilter>();
+                        string meshName = mf != null && mf.sharedMesh != null ? mf.sharedMesh.name : "";
+                        string nodePath = AnimationUtility.CalculateTransformPath(node, inst.transform);
+                        AddRow(new Row { model = obj, nodePath = nodePath, label = node.name }, new[] { node.name, meshName }, taken);
+                    }
+                }
+            }
+            catch (System.Exception e)
+            {
+                problems.Add(obj.name + ": " + e.GetType().Name + " - " + e.Message);
+            }
+            finally
+            {
+                if (inst != null) Object.DestroyImmediate(inst);
+            }
+        }
+
+        if (problems.Count > 0) status = "Problem: " + string.Join(" | ", problems);
+        else if (rows.Count > 0) status = "";
+        else if (Selection.objects.Length == 0) status = "Nothing is selected. Click the FBX file in the Project window first, then click the button again.";
+        else
+        {
+            var names = new List<string>();
+            foreach (Object o in Selection.objects) if (o != null) names.Add(o.name + " (" + o.GetType().Name + ")");
+            status = "No FBX model found in the selection. You have selected: " + string.Join(", ", names) +
+                     ". Click the FBX file itself in the Project window (the file with the cube icon, e.g. Tile Assets).";
+        }
+        Repaint();
+    }
+
+    static void AddModelPath(List<string> list, string path)
+    {
+        if (AssetImporter.GetAtPath(path) is ModelImporter && !list.Contains(path)) list.Add(path);
+    }
+
+    // Picking something else in the Project window updates the list by itself.
+    void OnSelectionChange()
+    {
+        LoadSelection();
+    }
+
+    void AddRow(Row row, string[] names, HashSet<int> taken)
+    {
+        int slot = Guess(names);
+
+        // A second blank tile is most likely the one that goes under the domes.
+        if (slot == 1 && taken.Contains(1)) slot = System.Array.IndexOf(slotNames, "Tile_DomeBase");
+
+        if (slot > 0 && !taken.Add(slot)) slot = 0; // already given to another model: leave this one on skip
+        row.slot = slot;
+        rows.Add(row);
+    }
+
+    static string Normalize(string raw)
+    {
+        var sb = new System.Text.StringBuilder();
+        foreach (char c in raw.ToLowerInvariant()) if (char.IsLetterOrDigit(c)) sb.Append(c);
+        return sb.ToString();
+    }
+
+    int Guess(string[] names)
+    {
+        foreach (string name in names)
+        {
+            if (string.IsNullOrEmpty(name)) continue;
+            int slot = GuessOne(name);
+            if (slot > 0) return slot;
+        }
+        return 0;
+    }
+
+    // Best guess from a name: an exact tile name, or words like "bio", "scrap", "ration", "straight", "curve", "cross", "blank", "dome".
+    int GuessOne(string raw)
+    {
+        string n = Normalize(raw);
+
+        for (int i = 1; i < slotNames.Length; i++)
+            if (Normalize(slotNames[i]) == n) return i;
+
+        if (n.Contains("dome")) return System.Array.IndexOf(slotNames, "Tile_Dome");
+        if (n.Contains("blank") || n.Contains("empty")) return 1;
+
+        string resource = n.Contains("bio") ? "B_" : n.Contains("scrap") ? "S_" : n.Contains("ration") ? "R_" : "";
+
+        string shape = "";
+        if (n.Contains("straigh")) shape = "S";   // also catches a typo like "Straigh"
+        else if (n.Contains("curve") || n.Contains("corner") || n.Contains("bend") || n.Contains("turn")) shape = "V";
+        else if (n.Contains("cross") || n.Contains("junction") || n.Contains("intersection")) shape = "C";
+        if (shape == "") return 0;
+
+        return Mathf.Max(0, System.Array.IndexOf(slotNames, "Tile_" + resource + shape));
+    }
+
+    void OnGUI()
+    {
+        EditorGUILayout.HelpBox(
+            "1. Select the new FBX file(s) in the Project window. One FBX that holds all the tiles is fine.\n" +
+            "2. Click 'Use current selection'.\n" +
+            "3. Check what each model will become (guessed from its name), fix any that are wrong, then Apply.",
+            MessageType.Info);
+
+        if (GUILayout.Button("Use current selection")) LoadSelection();
+
+        if (!string.IsNullOrEmpty(status)) EditorGUILayout.HelpBox(status, MessageType.Warning);
+
+        keepOldLook = EditorGUILayout.ToggleLeft(
+            "Keep the old colours (copy the old tile's materials onto the new model)", keepOldLook);
+
+        EditorGUILayout.Space();
+        scroll = EditorGUILayout.BeginScrollView(scroll);
+
+        var used = new Dictionary<int, int>();
+        foreach (Row row in rows)
+            if (row.slot > 0) used[row.slot] = used.ContainsKey(row.slot) ? used[row.slot] + 1 : 1;
+
+        bool conflict = false;
+        foreach (Row row in rows)
+        {
+            EditorGUILayout.BeginHorizontal();
+            GUILayout.Label(row.label, GUILayout.MinWidth(150f));
+            GUILayout.Label("becomes", GUILayout.Width(52f));
+            row.slot = EditorGUILayout.Popup(row.slot, slotNames, GUILayout.Width(120f));
+
+            if (row.slot > 0 && used[row.slot] > 1)
+            {
+                conflict = true;
+                GUILayout.Label("used twice!", GUILayout.Width(70f));
+            }
+            EditorGUILayout.EndHorizontal();
+        }
+        EditorGUILayout.EndScrollView();
+
+        // Which tiles still have no model.
+        var missing = new List<string>();
+        for (int i = 1; i < slotNames.Length; i++)
+            if (!used.ContainsKey(i)) missing.Add(slotNames[i]);
+        if (rows.Count > 0 && missing.Count > 0)
+            EditorGUILayout.HelpBox("No model chosen for: " + string.Join(", ", missing) + "\n(They keep their old model.)", MessageType.None);
+
+        if (conflict) EditorGUILayout.HelpBox("Two models are set to become the same tile. Change one of them (or set it to skip).", MessageType.Warning);
+
+        EditorGUI.BeginDisabledGroup(conflict || rows.Count == 0);
+        if (GUILayout.Button("Apply", GUILayout.Height(28f)))
+        {
+            int done = 0;
+            foreach (Row row in rows)
+                if (row.slot > 0 && PathGameTools.ReplaceOne(row.model, slotNames[row.slot], row.nodePath, keepOldLook)) done++;
+
+            AssetDatabase.SaveAssets();
+            AssetDatabase.Refresh();
+            Debug.Log("Path Game: " + done + " tile prefab(s) rebuilt or created. Next: run Path Game > Check Tile Prefabs to compare sizes.");
+        }
+        EditorGUI.EndDisabledGroup();
     }
 }
 #endif

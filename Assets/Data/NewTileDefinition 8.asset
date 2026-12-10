@@ -17,6 +17,6 @@ MonoBehaviour:
   resource: 3
   gainMin: 1
   gainMax: 3
-  prefab: {fileID: 7631053609830213120, guid: b41a99d629ec9ce48b556d02f15ea48c, type: 3}
+  prefab: {fileID: 142147893122743595, guid: 9fd5701a98eb8084fb0006168c5610e4, type: 3}
   modelRotationOffset: 0
   maxCount: 0

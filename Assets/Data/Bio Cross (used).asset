@@ -15,5 +15,8 @@ MonoBehaviour:
   displayName: Tile Cross
   pathType: 2
   resource: 0
+  gainMin: 1
+  gainMax: 1
   prefab: {fileID: 1999449908557785662, guid: f8b118599b6e9b6438a6bfe5e906ae03, type: 3}
+  modelRotationOffset: 0
   maxCount: 0
