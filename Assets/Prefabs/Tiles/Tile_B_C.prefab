@@ -9,6 +9,8 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 8473888407854888257}
+  - component: {fileID: 1673992200176684307}
+  - component: {fileID: 5403961300908978958}
   m_Layer: 0
   m_Name: Tile_B_C
   m_TagString: Untagged
@@ -44,6 +46,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: bda4013c130ea4448b7864a26baa423c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  HasFinished: 0
   dialogue:
     dialogueLines:
     - character:

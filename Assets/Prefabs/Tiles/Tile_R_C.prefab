@@ -10,6 +10,7 @@ GameObject:
   m_Component:
   - component: {fileID: 8844609747870732557}
   - component: {fileID: 566243124}
+  - component: {fileID: -939791694782746378}
   m_Layer: 0
   m_Name: Tile_R_C
   m_TagString: Untagged
@@ -45,6 +46,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: bda4013c130ea4448b7864a26baa423c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  HasFinished: 0
   dialogue:
     dialogueLines:
     - character:
@@ -105,6 +107,19 @@ MonoBehaviour:
         pitchVariation: 0
         volume: 0
       line: Very well then.
+--- !u!65 &-939791694782746378
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 142147893122743595}
+  m_Material: {fileID: 0}
+  m_IsTrigger: 1
+  m_Enabled: 1
+  serializedVersion: 2
+  m_Size: {x: 2.34301, y: 1, z: 2.3641891}
+  m_Center: {x: -0.045963287, y: 0, z: 0.25844193}
 --- !u!1 &888922408309524088
 GameObject:
   m_ObjectHideFlags: 0
