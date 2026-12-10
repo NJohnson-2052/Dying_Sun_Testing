@@ -9,10 +9,7 @@ public class Dialogue2Trigger : MonoBehaviour
     
     public Dialogue dialogue;
 
-    // void Start()
-    // {
-    //     Dialogue1 = 
-    // }
+    public bool DialogueDone = false;
 
     public void TriggerDialogue()
     {
@@ -23,11 +20,11 @@ public class Dialogue2Trigger : MonoBehaviour
     {
         if (collision.tag == "Player")
         {
-            if (Dialogue1.firstDialogue == true)
+            if (Dialogue1.firstDialogue == true && !DialogueDone)
             {
-                Thread.Sleep(1500);
                 TriggerDialogue();
                 Debug.Log("Some Bullshit");
+                DialogueDone = true;
             }
             
         }

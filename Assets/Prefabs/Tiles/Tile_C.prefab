@@ -93,6 +93,8 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 7271101117438963395}
+  - component: {fileID: 822530188}
+  - component: {fileID: 4901013919779172131}
   m_Layer: 0
   m_Name: Tile_C
   m_TagString: Untagged
@@ -116,3 +118,88 @@ Transform:
   m_Father: {fileID: 0}
   m_RootOrder: 0
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &822530188
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1999449908557785662}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bda4013c130ea4448b7864a26baa423c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  dialogue:
+    dialogueLines:
+    - character:
+        name: MIDAS
+        icon: {fileID: 196483101, guid: 680f85e403ea5f34795bbacf59366198, type: 3}
+        voiceBlips: []
+        pitch: 0
+        pitchVariation: 0
+        volume: 0
+      line: "Well done!\r"
+    - character:
+        name: MIDAS
+        icon: {fileID: -213568075, guid: 5723ec44a61b02b448ec895e00a591e6, type: 3}
+        voiceBlips: []
+        pitch: 0
+        pitchVariation: 0
+        volume: 0
+      line: Given how dark it is here, I have put your battery charge on your HUD.
+        You'll notice that as we move our energy depletes.
+    - character:
+        name: MIDAS
+        icon: {fileID: 196483101, guid: 680f85e403ea5f34795bbacf59366198, type: 3}
+        voiceBlips: []
+        pitch: 0
+        pitchVariation: 0
+        volume: 0
+      line: We will be in real trouble if we are caught out here in the dark without
+        a battery, so try your best to manage that resource.
+    - character:
+        name: Werm
+        icon: {fileID: -62903176, guid: e40767446164721469e2aee54e0656b0, type: 3}
+        voiceBlips: []
+        pitch: 0
+        pitchVariation: 0
+        volume: 0
+      line: "So that\u2019s what that update was. You should've told me sooner."
+    - character:
+        name: MIDAS
+        icon: {fileID: -1459594654, guid: 3c76858bb4e0d744c852ac254dc8ca56, type: 3}
+        voiceBlips: []
+        pitch: 0
+        pitchVariation: 0
+        volume: 0
+      line: "Oh, well, next time I can set a timer until the next update\u2026"
+    - character:
+        name: Werm
+        icon: {fileID: -1385008434, guid: 3c5a351ceaadf67498d0b29353227a68, type: 3}
+        voiceBlips: []
+        pitch: 0
+        pitchVariation: 0
+        volume: 0
+      line: NO!
+    - character:
+        name: MIDAS
+        icon: {fileID: 196483101, guid: 680f85e403ea5f34795bbacf59366198, type: 3}
+        voiceBlips: []
+        pitch: 0
+        pitchVariation: 0
+        volume: 0
+      line: Very well then.
+--- !u!65 &4901013919779172131
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1999449908557785662}
+  m_Material: {fileID: 0}
+  m_IsTrigger: 1
+  m_Enabled: 1
+  serializedVersion: 2
+  m_Size: {x: 2.3350143, y: 1, z: 2.4980927}
+  m_Center: {x: -0.043750763, y: 0, z: 0.121406555}

@@ -63,8 +63,8 @@ MonoBehaviour:
         pitch: 0
         pitchVariation: 0
         volume: 0
-      line: "Given how dark it is here, I have put your battery charge on your HUD\r
-        You\u2019ll notice that as we move, our energy depletes."
+      line: Given how dark it is here, I have put your battery charge on your HUD.
+        You'll notice that as we move our energy depletes.
     - character:
         name: MIDAS
         icon: {fileID: 196483101, guid: 680f85e403ea5f34795bbacf59366198, type: 3}
@@ -81,7 +81,7 @@ MonoBehaviour:
         pitch: 0
         pitchVariation: 0
         volume: 0
-      line: "So that\u2019s what that update was.\r You should have told me sooner\u2026"
+      line: "So that\u2019s what that update was. You should've told me sooner."
     - character:
         name: MIDAS
         icon: {fileID: -1459594654, guid: 3c76858bb4e0d744c852ac254dc8ca56, type: 3}
